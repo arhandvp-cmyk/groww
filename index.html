@@ -593,6 +593,17 @@ function updatePrices(){
 let sel=null;
 function tap(id){P[id].k=="fu"?toast("Futures are coming in a later step."):openStock(id)}
 /* ---------- Live data (Cloudflare Worker) ---------- */
+/* ---------- Market hours (NSE 9:15-15:30 IST, US 9:30-16:00 ET, Mon-Fri; holidays via stale prices) ---------- */
+const MKT={n:0,u:0};
+function mktState(id){
+ const us=!!(P[id]&&P[id].k=="us"),now=Date.now();let day,mins;
+ if(us){const f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date(now)),g=t=>f.find(x=>x.type==t).value;day=g("weekday");mins=(+g("hour"))*60+(+g("minute"))}
+ else{const d=new Date(now+19800000);day=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getUTCDay()];mins=d.getUTCHours()*60+d.getUTCMinutes()}
+ const o=us?570:555,c=us?960:930;
+ if(day=="Sat"||day=="Sun"||mins<o||mins>=c)return{open:false,why:us?"US market is closed. Trading hours: 9:30 AM – 4:00 PM ET, Mon–Fri.":"Market is closed. Trading hours: 9:15 AM – 3:30 PM IST, Mon–Fri."};
+ const m=us?MKT.u:MKT.n;
+ if(m&&now/1000-m>900)return{open:false,why:"Market is closed today (holiday). No fresh prices."};
+ return{open:true}}
 const WORKER_URL="";   /* paste your worker URL here, or set it later in Profile */
 const apiBase=()=>{let u=WORKER_URL;try{u=localStorage.getItem("abhyas_api")||u}catch(e){}return(u||"").trim().replace(/\/+$/,"")};
 const LIVE={ok:false,last:0,fail:0};
@@ -624,7 +635,7 @@ async function pollQuotes(){
    const j=await apiGet("/quote?s="+encodeURIComponent(part.map(ysym).join(",")),6000);return[map,j]}));
   const now=Date.now();
   res.forEach(([map,j])=>{for(const y in (j.q||{})){const id=map[y],q=j.q[y],o=P[id];if(!o||!(q.p>0))continue;
-   o.ltp=+q.p.toFixed(2);if(q.pc>0)o.open=+q.pc.toFixed(2);o.live=now;o.h.push(o.ltp);o.h.shift()}});
+   o.ltp=+q.p.toFixed(2);if(q.pc>0)o.open=+q.pc.toFixed(2);o.live=now;if(q.t>0){const k=o.k=="us"?"u":"n";if(q.t>MKT[k])MKT[k]=q.t}o.h.push(o.ltp);o.h.shift()}});
   LIVE.ok=true;LIVE.fail=0;LIVE.next=0;LIVE.last=now;LIVE.ms=now-t0;
   refreshLive()
  }catch(e){LIVE.fail++;LIVE.next=Date.now()+Math.min(30000,1500*Math.pow(2,LIVE.fail));if(LIVE.fail>=3)LIVE.ok=false}
@@ -999,6 +1010,7 @@ function order(t){
  <div class="bar" style="position:static;padding:8px 0 0;border:0"><button class="btn" style="background:var(--soft)" onclick="this.closest('.modal').remove()">Cancel</button><button class="btn ${t=="BUY"?"buy":"sell"}" onclick="place('${t}')">Confirm ${t.toLowerCase()}</button></div></div>`;
  document.body.appendChild(m)}
 function place(t){
+ {const m=mktState(sel);if(!m.open)return toast(m.why)}
  const n=Math.floor(+document.getElementById("qty").value),p=P[sel].ltp,h=st.hold[sel];
  if(!(n>0))return toast("Enter a quantity of 1 or more.");
  if(t=="BUY"){if(n*p>st.cash)return toast("Not enough cash. Reduce the quantity.");
@@ -1077,6 +1089,7 @@ function ordUpd(){
  const g=el.querySelector("#ordgo");g.textContent=low?"Add money":"Buy";g.classList.toggle("off",!mul||!ok)}
 function ordGo(){
  if(OR.kind=="eq")return ordGoEq();
+ {const m=mktState(CT.id);if(!m.open)return toast(m.why)}
  const q=ctQuote(CT),l=OR.lot,n=OR.qty;
  if(!(q.ltp>0))return toast("Price is not available yet. Try again in a moment.");
  if(!(n>0&&n%l==0))return toast(`Enter a quantity in multiples of ${l}.`);
@@ -1105,13 +1118,14 @@ function ordUpdEq(){
  el.querySelector("#ordqv").textContent=OR.qs;
  el.querySelectorAll(".ordpl [data-pr]").forEach(b=>b.classList.toggle("on",b.dataset.pr==OR.prod));
  el.querySelector("#ordsl").style.display=I?"":"none";
- el.querySelector("#ordw").textContent=low?"Available amount is not enough":"";
+ const mk=mktState(OR.id);el.querySelector("#ordw").textContent=!mk.open?mk.why:low?"Available amount is not enough":"";
  el.querySelector("#ordb").textContent="₹"+st.cash.toLocaleString("en-IN",{maximumFractionDigits:2});
  el.querySelector("#ordrl").textContent=I?"Margin (5x):":"Required:";
  el.querySelector("#ordrq").textContent="₹"+Math.round(need).toLocaleString("en-IN");
- const g=el.querySelector("#ordgo");g.textContent=low?"Add money":"Buy";g.classList.toggle("off",!(n>0)||!ok)}
+ const g=el.querySelector("#ordgo");g.textContent=low?"Add money":"Buy";g.classList.toggle("off",!(n>0)||!ok||!mk.open)}
 function ordGoEq(){
  const id=OR.id,p=P[id].ltp,n=OR.qty;
+ {const m=mktState(id);if(!m.open)return toast(m.why)}
  if(!(p>0))return toast("Price is not available yet. Try again in a moment.");
  if(!(n>0))return toast("Enter a quantity of 1 or more.");
  if(OR.prod=="I")return n*p*1.0066/5>st.cash?openAddMoney():toast("Intraday orders are coming in the next step.");
