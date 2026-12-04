@@ -399,6 +399,7 @@ const value=()=>st.cash+Object.entries(st.hold).reduce((a,[s,h])=>a+h.qty*P[s].l
 const S={hs:"STOCKS",tl:0,page:"stocks",sub:{stocks:"Explore",fno:"Explore",mf:"Explore"},mv:"Gainers",ft:"Equity",fm:"Gainers"};
 const SUBS={stocks:["Explore","Holdings","Positions","Orders","Watchlist"],fno:["Explore","Positions","Orders","All watchlists"],mf:["Explore","Dashboard","SIPs","Watchlist"]};
 const TITLE={stocks:"Stocks",fno:"F&O",mf:"Mutual Funds"};
+try{const n=JSON.parse(localStorage.getItem("abhyas_nav")||"null");if(n&&TITLE[n.p]){S.page=n.p;for(const g in SUBS)if(n.s&&SUBS[g].includes(n.s[g]))S.sub[g]=n.s[g]}}catch(e){}
 const sv=(p,w)=>`<svg width="${w||24}" height="${w||24}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const IC={
  search:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="butt"><circle cx="10" cy="10" r="6"/><path d="M14.4 14.4L20 20" stroke-width="2.4"/></svg>',
@@ -567,13 +568,13 @@ const SCOPEIMG="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcwAAAElCAYAAABpkN
 const fnoPositions=()=>{const L=Object.entries(st.fp),T=new Date().toDateString(),C=st.fc.filter(x=>new Date(x.d).toDateString()==T),tot=L.reduce((a,[,p])=>a+fpPnl(p),0)+C.reduce((a,x)=>a+x.pnl,0),h=L.length||C.length;
  return `<div class="pnl"><div class="a"><div class="pl">TOTAL P&amp;L</div><div class="pv ${h?cls(tot):""}">${h?inr(tot):"₹0.00"}</div></div><div class="b"><span>Bal : ₹${num(st.cash)}</span><span class="am" onclick="openAddMoney()">Add money</span></div></div>`+(h?L.map(([k,p])=>fpCard(k,p)).join("")+C.map(fpClosed).join(""):"")};
 const fnoOrdersEmpty=()=>`<div class="noord2"><img alt="" src="${FNOBOX}"><div class="t">You have no open orders</div><div class="ao" onclick="S.ao=1;render()">All orders</div></div>`;
-const positions=()=>S.page=="fno"?fnoPositions():`<div class="nopos"><img alt="" src="${SCOPEIMG}"><div>No open positions</div></div>`;
+const positions=()=>S.page=="fno"||Object.keys(st.fp).length||st.fc.some(x=>new Date(x.d).toDateString()==new Date().toDateString())?fnoPositions():`<div class="nopos"><img alt="" src="${SCOPEIMG}"><div>No open positions</div></div>`;
 function orders(){return S.ao?`<div class="ao bkl" onclick="S.ao=0;render()">← Open orders</div>`+ordersHist():S.page=="fno"?fnoOrdersEmpty():`<div class="noord"><img alt="" src="${ORDBOX}"><div class="t">You have no open orders</div><div class="ao" onclick="S.ao=1;render()">All orders</div></div>`}
 function ordersHist(){return `${sec("Order history")}<div class="list">${st.orders.length?st.orders.map(o=>`<div class="row">${lg(o.s,1)}<div class="m"><div class="nm2">${o.s} <span class="${o.t=="BUY"?"up":"dn"}">${o.t}</span></div><div class="sub">${new Date(o.d).toLocaleString("en-IN")}</div></div><div class="r"><div>${o.q} × ${fmt(o.p)}</div><div class="sub">Executed</div></div></div>`).join(""):'<div class="empty">No orders yet.</div>'}</div>`}
 const stub=t=>`<div class="empty">${t} for this section is built in a later step.</div>`;
 
 function render(){
- const pg=S.page,sub=S.sub[pg],A=document.getElementById("app");
+ const pg=S.page,sub=S.sub[pg],A=document.getElementById("app");try{localStorage.setItem("abhyas_nav",JSON.stringify({p:S.page,s:S.sub}))}catch(e){}
  document.getElementById("hd").innerHTML=`${MARK}<h1>${TITLE[pg]}</h1><button class="ib" onclick="openSearch()">${IC.search}</button><button class="ib" onclick="openGr()" aria-label="GR-1 assistant">${IC.ring}</button><button class="av" onclick="openProfile()"><img class="js-pic" alt="" src="${picSrc()}"></button>`;
  const T=pg=="stocks"||pg=="fno"?["NIFTY","SENSEX","BANKNIFTY"]:[];
  const tk=document.getElementById("tk");tk.className="tk"+(pg=="fno"?" box":"");tk.style.display=T.length?"flex":"none";
@@ -1009,6 +1010,14 @@ function drawChain(full){
  if(OC.first){OC.first=false;el.querySelector(".ocspot")?.scrollIntoView({block:"center"})}}
 function ocTick(){if(!OC.id||!document.querySelector(".sheet.oc"))return;drawChain(false);if(OC.data&&OC.data.src!="sim"?Date.now()-OC.ts>20000:(apiBase()&&Date.now()>=OC.failUntil&&Date.now()-OC.ts>30000))loadChain()}
 
+const OL={};
+async function ocLive(){const d=OC.data;if(OL.b||!OC.id||!d||d.src!="upstox"||!apiBase()||!document.querySelector(".sheet.oc")||Date.now()<(OL.f||0)||!mktState(OC.id).open)return;
+ OL.b=1;try{const spot=P[OC.id].ltp,all=d.rows;let ai=0,bd=1e18;all.forEach((r,i)=>{const x=Math.abs(r.k-spot);if(x<bd){bd=x;ai=i}});
+  const vis=all.slice(Math.max(0,ai-12),ai+13),ks=[];vis.forEach(r=>{if(r.c&&r.c.ik)ks.push(r.c.ik);if(r.p&&r.p.ik)ks.push(r.p.ik)});if(!ks.length)return;
+  const j=await apiGet("/oltp?k="+ks.map(encodeURIComponent).join(","),4000);if(OC.data!==d||!j||!j.q)return;
+  vis.forEach(r=>[r.c,r.p].forEach(x=>{const t=x&&j.q[x.ik];if(t&&t.p>0){x.ltp=t.p;if(t.cp>0)x.pc=(t.p/t.cp-1)*100}}));drawChain(false)}
+ catch(e){OL.f=Date.now()+30000}finally{OL.b=0}}
+setInterval(ocLive,1000);
 function order(t){
  if(t=="BUY"&&P[sel]&&P[sel].ltp>0)return openStockOrder(sel);
  const o=P[sel],m=document.createElement("div");if(!(o.ltp>0))return toast("Price is not available yet. Try again in a moment.");m.className="modal";
@@ -1132,7 +1141,7 @@ async function fpPoll(){const L=Object.values(st.fp);if(!L.length||FP.busy)retur
    if(!d)continue;const R=ocRows(d,p0.id);
    Object.values(st.fp).filter(p=>p.id==p0.id&&p.exp==p0.exp).forEach(p=>{const r=R.find(x=>x.k==p.k),q=r&&(p.call?r.c:r.p);if(q&&q.ltp>0)p.ltp=q.ltp})}
   FP.init=1;save();fpCheck();
-  if(S.page=="fno"&&S.sub.fno=="Positions"&&!document.querySelector(".sheet,.cs")&&document.activeElement.tagName!="INPUT")render()}
+  if((S.page=="fno"&&S.sub.fno=="Positions"||S.page=="stocks"&&S.sub.stocks=="Positions")&&!document.querySelector(".sheet,.cs")&&document.activeElement.tagName!="INPUT")render()}
  finally{FP.busy=0}}
 setInterval(fpPoll,5000);setTimeout(fpPoll,1500);
 
