@@ -389,14 +389,15 @@ const INS=[
 ["GP31","Gold Petal 31 Dec Fut",12771,"fu"],["SM26","Silver Micro 26 Feb Fut",158850,"fu"],["NG28","Natural Gas Mini 28 Dec Fut",331.8,"fu"],["GP29","Gold Petal 29 Jan Fut",12918,"fu"],
 ["F_HDFC","HDFCBANK 29 Dec Fut",861.4,"fu"],["F_SHRI","SHRIRAMFIN 29 Dec Fut",922,"fu"],["F_REL","RELIANCE 29 Dec Fut",1386.6,"fu"],["F_INFY","INFY 29 Dec Fut",1158.8,"fu"],
 ["F_NIF","NIFTY 29 Dec Fut",25699,"fu"],["F_BNF","BANKNIFTY 29 Dec Fut",63299,"fu"],["F_MID","MIDCPNIFTY 29 Dec Fut",14400,"fu"],["F_NIF2","NIFTY 25 Jan Fut",25852,"fu"]];
-const P={};INS.forEach(([id,name,b,k,d])=>{let l=b,o;if(d===undefined){const v=k=="eq"?.09:.025;l=+(b*(1+(Math.random()-.4)*v)).toFixed(2);o=b}else o=+(b-d).toFixed(2);P[id]={name,open:o,ltp:l,k,cur:k=="us"?"$":"₹",h:Array(40).fill(l)}});
+const OPEN0=(()=>{const d=new Date(Date.now()+19800000),m=d.getUTCHours()*60+d.getUTCMinutes(),w=d.getUTCDay();return w>0&&w<6&&m>=555&&m<930})();
+const P={};INS.forEach(([id,name,b,k,d])=>{let l=b,o;if(d===undefined){const v=k=="eq"?.09:.025;l=+(b*(1+((OPEN0?Math.random():.4)-.4)*v)).toFixed(2);o=b}else o=+(b-d).toFixed(2);P[id]={name,open:o,ltp:l,k,cur:k=="us"?"$":"₹",h:Array(40).fill(l)}});
 const eqIds=INS.filter(x=>x[3]=="eq").map(x=>x[0]);
 
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 st=st||{cash:START,hold:{},orders:[]};st.fp=st.fp||{};st.fc=st.fc||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 /* Demo price feed: replace tick() with a real market-data API later */
-function tick(){for(const s in P){const o=P[s];if(!(o.ltp>0)||o.live&&Date.now()-o.live<300000)continue;const v=o.k=="eq"||o.k=="us"?.002:.0012;o.ltp=Math.max(.01,+(o.ltp*(1+(Math.random()-.5)*v)).toFixed(2));o.h.push(o.ltp);o.h.shift()}}
+function tick(){const kk=x=>{const c=Object.keys(P).find(y=>P[y].k==x);return c?mktState(c).open:false},oN=mktState("NIFTY").open,oC=kk("cm"),oU=kk("us");for(const s in P){const o=P[s];if(!(o.ltp>0)||o.live&&Date.now()-o.live<300000)continue;if(!(o.k=="us"?oU:o.k=="cm"?oC:oN))continue;const v=o.k=="eq"||o.k=="us"?.002:.0012;o.ltp=Math.max(.01,+(o.ltp*(1+(Math.random()-.5)*v)).toFixed(2));o.h.push(o.ltp);o.h.shift()}}
 const chg=id=>P[id].open?(P[id].ltp-P[id].open)/P[id].open*100:0;
 const dlt=id=>P[id].ltp-P[id].open;
 const money=id=>P[id].ltp>0?P[id].cur+num(P[id].ltp,P[id].cur=="$"?"en-US":"en-IN"):"--";
@@ -614,12 +615,12 @@ function tap(id){P[id].k=="fu"?toast("Futures are coming in a later step."):open
 /* ---------- Market hours (NSE 9:15-15:30 IST, US 9:30-16:00 ET, Mon-Fri; holidays via stale prices) ---------- */
 const MKT={n:0,u:0};
 function mktState(id){
- const us=!!(P[id]&&P[id].k=="us"),now=Date.now();let day,mins;
+ const us=!!(P[id]&&P[id].k=="us"),cm=!!(P[id]&&P[id].k=="cm"),now=Date.now();let day,mins;
  if(us){const f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date(now)),g=t=>f.find(x=>x.type==t).value;day=g("weekday");mins=(+g("hour"))*60+(+g("minute"))}
  else{const d=new Date(now+19800000);day=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getUTCDay()];mins=d.getUTCHours()*60+d.getUTCMinutes()}
- const o=us?570:555,c=us?960:930;
- if(day=="Sat"||day=="Sun"||mins<o||mins>=c)return{open:false,why:us?"US market is closed. Trading hours: 9:30 AM – 4:00 PM ET, Mon–Fri.":"Market is closed. Trading hours: 9:15 AM – 3:30 PM IST, Mon–Fri."};
- const m=us?MKT.u:MKT.n;
+ const o=us?570:cm?540:555,c=us?960:cm?1410:930;
+ if(day=="Sat"||day=="Sun"||mins<o||mins>=c)return{open:false,why:us?"US market is closed. Trading hours: 9:30 AM – 4:00 PM ET, Mon–Fri.":cm?"Commodity market is closed. Trading hours: 9:00 AM – 11:30 PM IST, Mon–Fri.":"Market is closed. Trading hours: 9:15 AM – 3:30 PM IST, Mon–Fri."};
+ const m=cm?0:us?MKT.u:MKT.n;
  if(m&&now/1000-m>900)return{open:false,why:"Market is closed today (holiday). No fresh prices."};
  return{open:true}}
 const WORKER_URL="";   /* paste your worker URL here, or set it later in Profile */
@@ -653,7 +654,7 @@ async function pollQuotes(){
    const j=await apiGet("/quote?s="+encodeURIComponent(part.map(ysym).join(",")),6000);return[map,j]}));
   const now=Date.now();
   res.forEach(([map,j])=>{for(const y in (j.q||{})){const id=map[y],q=j.q[y],o=P[id];if(!o||!(q.p>0))continue;
-   o.ltp=+q.p.toFixed(2);if(q.pc>0)o.open=+q.pc.toFixed(2);o.live=now;if(q.t>0){const k=o.k=="us"?"u":"n";if(q.t>MKT[k])MKT[k]=q.t}o.h.push(o.ltp);o.h.shift()}});
+   o.ltp=+q.p.toFixed(2);if(q.pc>0)o.open=+q.pc.toFixed(2);o.live=now;if(q.t>0&&o.k!="cm"){const k=o.k=="us"?"u":"n";if(q.t>MKT[k])MKT[k]=q.t}o.h.push(o.ltp);o.h.shift()}});
   LIVE.ok=true;LIVE.fail=0;LIVE.next=0;LIVE.last=now;LIVE.ms=now-t0;
   refreshLive()
  }catch(e){LIVE.fail++;LIVE.next=Date.now()+Math.min(30000,1500*Math.pow(2,LIVE.fail));if(LIVE.fail>=3)LIVE.ok=false}
