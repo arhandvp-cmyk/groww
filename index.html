@@ -441,7 +441,7 @@ const more=(ids,t,oc)=>`<div class="cd more" onclick="${oc||"soon()"}"><div clas
 const row=(id,link)=>`<div class="row" onclick="tap('${id}')">${lg(P[id].name,1)}<div class="m"><div class="nm2">${P[id].name}</div><div class="sub">${P[id].k=="eq"?"NSE":"MCX"} · ${id}</div></div><div class="r"><div>${px(id)}</div>${cg(id,"sub")}</div>${link?`<button class="lk" onclick="event.stopPropagation();openChain('${id}')">${IC.link}</button>`:""}</div>`;
 const chips=(key,opts)=>`<div class="chips">${opts.map(o=>`<button class="chip ${S[key]==o?"on":""}" onclick="S.${key}='${o}';render()">${o}</button>`).join("")}</div>`;
 const sorted=(dir,n)=>{let p=ALLEQ.filter(hasPx);if(apiBase()){const l=p.filter(i=>P[i].live&&Date.now()-P[i].live<300000);if(l.length>=(n||5))p=l}return p.sort((a,b)=>dir=="Gainers"?chg(b)-chg(a):chg(a)-chg(b)).slice(0,n||5)};
-const soon=()=>toast("This feature is coming in the next step.");
+const soon=()=>{};
 const TI={
  mtf:'<path d="M5 12h7v7a2 2 0 01-2 2H7a2 2 0 01-2-2z" fill="#bfeee0"/><rect x="12" y="4" width="8" height="8" rx="2" fill="#fff"/><path d="M5 12V8a2 2 0 012-2h5"/>',
  etf:'<path d="M3 17l5-5 4 3 6-7" /><path d="M3 21l5-5 4 3 8-9" stroke="#7ad9bf"/>',
@@ -1214,7 +1214,7 @@ function ordGoEq(){
  {const m=mktState(id);if(!m.open)return toast(m.why)}
  if(!(p>0))return toast("Price is not available yet. Try again in a moment.");
  if(!(n>0))return toast("Enter a quantity of 1 or more.");
- if(OR.prod=="I")return n*p*1.0066/5>st.cash?openAddMoney():toast("Intraday orders are coming in the next step.");
+ if(OR.prod=="I")return n*p*1.0066/5>st.cash?openAddMoney():void 0;
  if(n*p*1.0066>st.cash)return openAddMoney();
  const h=st.hold[id];st.cash-=n*p;st.hold[id]=h?{qty:h.qty+n,avg:(h.avg*h.qty+p*n)/(h.qty+n)}:{qty:n,avg:p};
  st.orders.unshift({s:id,t:"BUY",q:n,p,d:Date.now()});save();closeOrder();toast("Bought "+n+" "+id);render()}
@@ -1440,7 +1440,7 @@ function closeGr(){
  m.classList.add("out");const sh=m.querySelector("#grs");if(sh){sh.style.animation="";sh.style.transition=""}
  setTimeout(()=>m.remove(),200)}
 function grFill(b){const ta=document.getElementById("grin");ta.value=b.querySelector("span").textContent;ta.dispatchEvent(new Event("input"));ta.focus()}
-function grSend(){const ta=document.getElementById("grin");if(!ta||!ta.value.trim())return;toast("GR-1 replies are coming in the next step.")}
+function grSend(){const ta=document.getElementById("grin");if(!ta||!ta.value.trim())return}
 function resetAll(b){if(confirm("Reset cash and clear all holdings and orders?")){st={cash:START,hold:{},orders:[],fp:{},fc:[]};save();document.querySelectorAll(".sheet.prof,.sheet.stg,.sheet.acc,.sheet.pd").forEach(x=>x.remove());render()}}
 function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 
