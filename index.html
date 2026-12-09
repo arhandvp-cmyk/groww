@@ -1166,7 +1166,7 @@ async function fpFast(){const TD=new Date().toDateString(),L=Object.values(st.fp
  FF.b=1;FF.t=Date.now();
  try{const j=await apiGet("/oltp?k="+[...new Set(L.map(p=>p.ik))].map(encodeURIComponent).join(","),4000);
   if(j&&j.q){L.forEach(p=>{const t=j.q[p.ik];if(t&&t.p>0)p.ltp=t.p});FF.ok=Date.now();save();fpCheck();fpDom()}}
- catch(e){FF.f=Date.now()+20000}finally{FF.b=0}}
+ catch(e){FF.f=Date.now()+5000}finally{FF.b=0}}
 setInterval(fpFast,1000);
 /* ---------- Pull to refresh (spinner + "refreshed" pill, like Groww) ---------- */
 async function refreshAll(){try{FF.t=0;FF.f=0;FP.init=0;await Promise.all([pollQuotes(),fpPoll(),fpFast()])}catch(e){}await new Promise(r=>setTimeout(r,800));render()}
