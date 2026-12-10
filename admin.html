@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Abhyas Admin</title>
+<style>
+:root{--bg:#fff;--ink:#16171a;--mute:#7c7e8c;--line:#e6e7ea;--soft:#f3f4f6;--up:#00b386;--dn:#eb5b3c;--warn:#e89a20}
+@media(prefers-color-scheme:dark){:root{--bg:#08080a;--ink:#e8e9ec;--mute:#8d8f99;--line:#26272a;--soft:#17181b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Roboto,sans-serif;padding:20px 16px 60px;max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mute);font-size:13px;margin-bottom:18px}
+input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font-size:15px;margin-bottom:10px}
+button{border:0;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.go{background:var(--up);color:#fff;width:100%;padding:13px;font-size:15px;border-radius:12px}
+h2{font-size:12px;letter-spacing:.8px;color:var(--mute);margin:22px 0 8px;text-transform:uppercase}
+.d{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.d .n{font-weight:600;word-break:break-word}.d .m{color:var(--mute);font-size:12px;margin-top:2px}
+.d .c{font:700 18px monospace;letter-spacing:3px;margin:6px 0 10px}
+.row{display:flex;gap:8px}.ok{background:var(--up);color:#fff}.bl{background:var(--soft);color:var(--dn)}.rm{background:var(--soft);color:var(--mute)}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-left:6px;background:var(--soft);color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;padding:6px 2px}.top{display:flex;justify-content:space-between;align-items:center}
+.out{background:var(--soft);color:var(--mute)}#msg{color:var(--dn);font-size:13px;min-height:18px;margin:6px 0}
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>Abhyas Admin</h1>
+  <div class="sub">Enter your admin key to manage devices.</div>
+  <input id="key" type="password" placeholder="Admin key" autocomplete="current-password">
+  <div id="msg"></div>
+  <button class="go" onclick="signin()">Open</button>
+</div>
+<div id="panel" hidden>
+  <div class="top"><div><h1>Devices</h1><div class="sub" id="cnt"></div></div><button class="out" onclick="signout()">Lock</button></div>
+  <h2>Waiting for approval</h2><div id="pending"></div>
+  <h2>Approved</h2><div id="approved"></div>
+  <h2>Blocked</h2><div id="blocked"></div>
+</div>
+<script>
+const API="https://abhyas-data.arhandvp.workers.dev";
+const me=(()=>{try{return localStorage.getItem("abhyas_dev")||""}catch(e){return""}})();
+let KEY="";try{KEY=localStorage.getItem("abhyas_admin_key")||""}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=t=>String(t||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ago=t=>{if(!t)return"";const s=Math.max(0,(Date.now()-t)/1000|0);return s<60?"just now":s<3600?(s/60|0)+" min ago":s<86400?(s/3600|0)+" h ago":(s/86400|0)+" d ago"};
+async function call(path){const r=await fetch(API+path,{headers:{"x-admin-key":KEY},cache:"no-store"});if(r.status===401)throw new Error("Wrong admin key");if(!r.ok)throw new Error("Server error "+r.status);return r.json()}
+function card(d){const mine=d.id===me?'<span class="tag">THIS DEVICE</span>':"";
+  const b=d.s==="approved"?'<button class="bl" onclick="act(\''+d.id+'\',\'blocked\')">Block</button>':
+    d.s==="blocked"?'<button class="ok" onclick="act(\''+d.id+'\',\'approved\')">Approve</button>':
+    '<button class="ok" onclick="act(\''+d.id+'\',\'approved\')">Approve</button><button class="bl" onclick="act(\''+d.id+'\',\'blocked\')">Block</button>';
+  return '<div class="d"><div class="n">'+esc(d.n||"Unknown device")+mine+'</div><div class="m">First seen '+ago(d.t)+'</div><div class="c">'+d.id.slice(0,8).toUpperCase()+'</div><div class="row">'+b+'<button class="rm" onclick="act(\''+d.id+'\',\'delete\')">Remove</button></div></div>'}
+async function load(){try{const j=await call("/admin/list"),L=j.devices||[];
+  for(const s of["pending","approved","blocked"]){const x=L.filter(d=>(d.s||"pending")===s).sort((a,b)=>(b.t||0)-(a.t||0));$(s).innerHTML=x.length?x.map(card).join(""):'<div class="empty">None</div>'}
+  $("cnt").textContent=L.length+" device"+(L.length===1?"":"s");$("login").hidden=true;$("panel").hidden=false;$("msg").textContent=""}
+ catch(e){if(/key/.test(e.message)){signout();$("msg").textContent=e.message}else $("cnt").textContent=e.message}}
+async function act(id,s){try{await call("/admin/set?d="+id+"&s="+s);load()}catch(e){alert(e.message)}}
+function signin(){KEY=$("key").value.trim();if(!KEY)return;try{localStorage.setItem("abhyas_admin_key",KEY)}catch(e){}load()}
+function signout(){KEY="";try{localStorage.removeItem("abhyas_admin_key")}catch(e){}$("panel").hidden=true;$("login").hidden=false;$("key").value=""}
+$("key").addEventListener("keydown",e=>{if(e.key==="Enter")signin()});
+if(KEY)load();setInterval(()=>{if(KEY&&!document.hidden)load()},4000);
+</script>
+</body>
+</html>

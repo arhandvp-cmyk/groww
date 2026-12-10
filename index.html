@@ -366,6 +366,11 @@ html,body{overscroll-behavior-y:none}
 .fpc.fcl .fpr,.fpc.fcl .fpr b,.fpc.fcl .fpr .n{color:#b9bbc1!important;opacity:1}.fcb{background:#f3f4f6;color:#b9bbc1;font-size:13px!important;font-weight:500!important;padding:3px 9px;border-radius:6px}
 .chip2{background:#e3f7ef;color:#0a6b55;padding:10px 13px;border-radius:10px;font-size:14px;font-weight:600}.fpz .fpt{gap:34px;margin-left:12px}
 @media(prefers-color-scheme:dark){.fpc.fcl .fpr,.fpc.fcl .fpr b,.fpc.fcl .fpr .n{color:#5f6168!important}.fcb{background:#1f2023;color:#6b6d74}.chip2{background:rgba(0,179,134,.16);color:#3dd6a9}}
+#abx{position:fixed;inset:0;z-index:99999;background:#fff;color:#16171a;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px}
+.lkx{max-width:320px}.lkg{font-size:28px;font-weight:700;margin-bottom:22px;color:#5367ff}.lkx h2{font-size:20px;margin:0 0 8px}.lkx p{color:#7c7e8c;font-size:14px;line-height:1.5;margin:0 0 20px}
+.lkc{font:700 30px/1 monospace;letter-spacing:5px;background:#f3f4f6;border-radius:14px;padding:16px 18px;margin-bottom:20px}
+.lkx button{background:#00b386;color:#fff;border:0;border-radius:12px;padding:13px 26px;font-size:15px;font-weight:600}
+@media(prefers-color-scheme:dark){#abx{background:#08080a;color:#e8e9ec}.lkc{background:#1f2023}}
 </style>
 </head>
 <body>
@@ -630,15 +635,17 @@ function mktState(id){
  const m=cm?0:us?MKT.u:MKT.n;
  if(m&&now/1000-m>900)return{open:false,why:"Market is closed today (holiday). No fresh prices."};
  return{open:true}}
-const WORKER_URL="";   /* paste your worker URL here, or set it later in Profile */
+const WORKER_URL="https://abhyas-data.arhandvp.workers.dev";   /* paste your worker URL here, or set it later in Profile */
 const apiBase=()=>{let u=WORKER_URL;try{u=localStorage.getItem("abhyas_api")||u}catch(e){}return(u||"").trim().replace(/\/+$/,"")};
 const LIVE={ok:false,last:0,fail:0};
 const YM={NIFTY:"^NSEI",SENSEX:"^BSESN",BANKNIFTY:"^NSEBANK",NVDA:"NVDA",SPY:"SPY",MSFT:"MSFT",AAPL:"AAPL",NIPHS:"HNGSNGBEES.NS",NIPSILVER:"SILVERBEES.NS",WAAREE:"WAAREERTL.NS",MOSTNQ:"MON100.NS"};
 const NOLIVE=new Set(["JIO","ABNIFTY","ABDEF","ABPSU","INDHOMES","BRIGHT","TUNI"]);
 const ysym=id=>YM[id]||(P[id]&&P[id].k=="eq"&&!NOLIVE.has(id)?id+".NS":null);
 const liveCount=()=>Object.values(P).filter(o=>o.live&&Date.now()-o.live<300000).length;
+let DEV="";try{DEV=localStorage.getItem("abhyas_dev")||"";if(!/^[a-f0-9]{32}$/.test(DEV)){DEV=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");localStorage.setItem("abhyas_dev",DEV)}}catch(e){}
+const DH={"x-device":DEV};
 async function apiGet(path,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||9000);
- try{const r=await fetch(apiBase()+path,{signal:c.signal,cache:"no-store"});if(!r.ok)throw new Error("http "+r.status);return await r.json()}finally{clearTimeout(t)}}
+ try{const r=await fetch(apiBase()+path,{signal:c.signal,cache:"no-store",headers:DH});if(!r.ok)throw new Error("http "+r.status);return await r.json()}finally{clearTimeout(t)}}
 let polling=false,lastAll=0,CYC=0,SW=0;
 const inView=e=>{const r=e.getBoundingClientRect();return r.bottom>-250&&r.top<innerHeight+250};
 function wantedIds(){const s=new Set();
@@ -678,10 +685,10 @@ async function testApi(){
  e.textContent="Testing…";
  try{const c=new AbortController();setTimeout(()=>c.abort(),25000);
   const t0=performance.now();let ms=null;
-  try{await fetch(u+"/quote?s="+encodeURIComponent("^NSEI"),{cache:"no-store"});ms=Math.round(performance.now()-t0)}catch(_){}
-  const r=await fetch(u+"/diag",{signal:c.signal,cache:"no-store"});
+  try{await fetch(u+"/quote?s="+encodeURIComponent("^NSEI"),{cache:"no-store",headers:DH});ms=Math.round(performance.now()-t0)}catch(_){}
+  const r=await fetch(u+"/diag",{signal:c.signal,cache:"no-store",headers:DH});
   if(r.status==404){
-   const q=await fetch(u+"/quote?s="+encodeURIComponent("^NSEI,RELIANCE.NS"),{cache:"no-store"}),j=await q.json(),n=Object.keys(j.q||{}).length;
+   const q=await fetch(u+"/quote?s="+encodeURIComponent("^NSEI,RELIANCE.NS"),{cache:"no-store",headers:DH}),j=await q.json(),n=Object.keys(j.q||{}).length;
    e.innerHTML=row(n>0,n?`Prices work (${n} live). `:"Prices not reachable. ")+row(false,"Your worker is the old version. Paste the new worker.js to check option chain sources.");return}
   if(!r.ok)throw new Error("HTTP "+r.status);
   const j=await r.json(),L=[];
@@ -1456,6 +1463,19 @@ function grSend(){const ta=document.getElementById("grin");if(!ta||!ta.value.tri
 function resetAll(b){if(confirm("Reset cash and clear all holdings and orders?")){st={cash:START,hold:{},orders:[],fp:{},fc:[]};save();document.querySelectorAll(".sheet.prof,.sheet.stg,.sheet.acc,.sheet.pd").forEach(x=>x.remove());render()}}
 function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 
+/* ---------- Device approval lock ---------- */
+const AUTH={s:"checking",t:0};
+const devName=()=>{const m=navigator.userAgent.match(/\(([^)]*)\)/);return((m?m[1]:"").split(";").slice(0,3).join(" ").trim()+" · "+screen.width+"x"+screen.height).slice(0,60)};
+function lockUI(s){let e=document.getElementById("abx");if(s=="approved"){if(e)e.remove();return}
+ if(!e){e=document.createElement("div");e.id="abx";document.body.appendChild(e)}
+ const T={pending:["Waiting for approval","Send this code to the admin and ask them to approve this device."],blocked:["Access denied","This device is not allowed to use Abhyas."],offline:["No connection","Connect to the internet to verify this device."],error:["Setup incomplete","The server is not ready yet. Try again later."],checking:["Checking device…",""]}[s]||["Checking device…",""];
+ e.innerHTML=`<div class="lkx"><div class="lkg">Abhyas</div><h2>${T[0]}</h2><p>${T[1]}</p>${s=="pending"?`<div class="lkc">${DEV.slice(0,8).toUpperCase()}</div>`:""}${s=="checking"?"":`<button onclick="authCheck()">Check again</button>`}</div>`}
+async function authCheck(){AUTH.t=Date.now();const b=apiBase();if(!b){AUTH.s="error";return lockUI("error")}
+ try{const r=await fetch(b+"/auth/check?d="+DEV+"&n="+encodeURIComponent(devName()),{cache:"no-store"}),j=await r.json();AUTH.s=["approved","pending","blocked"].includes(j.s)?j.s:"error";if(AUTH.s=="approved")localStorage.setItem("abhyas_ok",Date.now())}
+ catch(e){AUTH.s=Date.now()-(+localStorage.getItem("abhyas_ok")||0)<6048e5?"approved":"offline"}
+ lockUI(AUTH.s)}
+if(Date.now()-(+localStorage.getItem("abhyas_ok")||0)>6048e5)lockUI("checking");
+authCheck();setInterval(()=>{if(AUTH.s!="approved"||Date.now()-AUTH.t>55000)authCheck()},4000);
 setInterval(()=>{tick();if(document.querySelector(".modal"))return;
  ocTick();csUpd();ordUpd();if(S.page=="stocks"&&S.sub.stocks=="Holdings")render();else updatePrices();if(sel)updateSheet()},2500);
 setInterval(pollQuotes,1500);pollQuotes();initLogos();setTimeout(loadN500,800);setInterval(loadN500,30*60000);setInterval(()=>{refreshMovers();n5Tick()},8000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pollQuotes()});
