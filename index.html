@@ -27,6 +27,7 @@ button{font-family:inherit;color:inherit}
 .tk.box{padding:19.5px 0 5px;width:calc(100% - 22px);gap:15px}
 .tk.box>div{flex:0 0 158px;min-width:0;border:1px solid var(--line);border-radius:14px;padding:9px 14px;font-size:10.5px;white-space:nowrap;cursor:pointer}
 .tk.box b{font-weight:500;font-size:10.5px;line-height:16px;display:block;margin-bottom:1px}
+.et{display:inline-block;margin-left:6px;background:var(--soft);color:var(--mute);font-weight:500;font-size:10px;line-height:16px;padding:0 6px;border-radius:5px;vertical-align:1px}.et i{font-style:normal;color:var(--ink)}.et i+u{text-decoration:none;margin-left:3px}
 .tk.box .tv{line-height:18px;margin-right:4px}.tk.box .ch{font-size:10.6px;line-height:18px}
 .tabs.nb{border-top:0}
 .tabs{display:flex;overflow-x:auto;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 1px 5px rgba(0,0,0,.06);position:sticky;top:0;z-index:3;padding-left:15px;scrollbar-width:none}
@@ -599,7 +600,7 @@ function render(){
  document.getElementById("hd").innerHTML=`${MARK}<h1>${TITLE[pg]}</h1><button class="ib" onclick="openSearch()">${IC.search}</button><button class="ib" onclick="openGr()" aria-label="GR-1 assistant">${IC.ring}</button><button class="av" onclick="openProfile()"><img class="js-pic" alt="" src="${picSrc()}"></button>`;
  const T=pg=="stocks"||pg=="fno"?["NIFTY","SENSEX","BANKNIFTY"]:[];
  const tk=document.getElementById("tk");tk.className="tk"+(pg=="fno"?" box":"");tk.style.display=T.length?"flex":"none";
- tk.innerHTML=pg=="fno"?T.map(i=>`<div onclick="tap('${i}')"><b>${P[i].name}</b><span class="tv" data-n="${i}">${num(P[i].ltp)}</span>${cg(i)}</div>`).join(""):T.map(i=>`<div class="ti" onclick="tap('${i}')"><b>${P[i].name}</b><span data-n="${i}">${num(P[i].ltp)}</span><span class="pill ${cls(dlt(i))}"><em data-d="${i}" style="font-style:normal">${dtxt(i)}</em>${ud}</span></div>`).join("");
+ tk.innerHTML=pg=="fno"?T.map(i=>`<div onclick="tap('${i}')"><b>${P[i].name}${expTag(i)}</b><span class="tv" data-n="${i}">${num(P[i].ltp)}</span>${cg(i)}</div>`).join(""):T.map(i=>`<div class="ti" onclick="tap('${i}')"><b>${P[i].name}</b><span data-n="${i}">${num(P[i].ltp)}</span><span class="pill ${cls(dlt(i))}"><em data-d="${i}" style="font-style:normal">${dtxt(i)}</em>${ud}</span></div>`).join("");
  document.getElementById("tabs").className="tabs"+(pg=="fno"?" nb":"");document.getElementById("tabs").style.display=pg=="loans"?"none":"";
  document.getElementById("tabs").innerHTML=SUBS[pg].map(s=>`<button class="${s==sub?"on":""}" onclick="S.sub['${pg}']='${s}';S.ao=0;render()">${s}</button>`).join("");
  document.getElementById("nav").innerHTML=["stocks","fno","mf","loans"].map(k=>`<button class="${pg==k?"on":""}" onclick="S.page='${k}';scrollTo(0,0);render()">${navIc(k,pg==k)}${TITLE[k]}</button>`).join("");
@@ -968,6 +969,12 @@ function synthExpiries(id){
  for(let m=0;m<5&&out.length<7;m++){const d=lastDow(t.getFullYear(),t.getMonth()+m,id=="SENSEX"?4:2);if(+d>=base&&!out.some(x=>+x==+d))out.push(d)}
  return out.sort((a,b)=>a-b).slice(0,6).map(isoD)}
 const fexp=e=>new Date(e+"T00:00:00Z").toLocaleDateString("en-IN",{day:"2-digit",month:"short",timeZone:"UTC"});
+function expTag(id){
+ try{const t=new Date(),base=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()),
+  ex=OC.data&&OC.data.id==id&&OC.data.src!="sim"&&OC.data.expiries&&OC.data.expiries.length?OC.data.expiries:synthExpiries(id),
+  d=Math.round((Date.parse(ex.find(e=>Date.parse(e+"T00:00:00Z")>=base)+"T00:00:00Z")-base)/864e5);
+  return d==0?'<span class="et"><i>E</i></span>':d==1?'<span class="et"><i>E</i><u>1D</u></span>':""}
+ catch(e){return""}}
 const ncdf=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
 function bs(S,K,T,r,v,call){if(T<=0)return Math.max(0,call?S-K:K-S);const sd=v*Math.sqrt(T),d1=(Math.log(S/K)+(r+v*v/2)*T)/sd,d2=d1-sd;
  return call?S*ncdf(d1)-K*Math.exp(-r*T)*ncdf(d2):K*Math.exp(-r*T)*ncdf(-d2)-S*ncdf(-d1)}
