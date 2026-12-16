@@ -1307,7 +1307,9 @@ const APP_VERSION="18.27.0",RING_TXT="GROWWING SINCE JAN'22",UKEY="abhyas_user_v
 const UD0={name:"Shaikh Abrar Tayyab",dob:"**/**/2003",mobile:"*****56266",email:"jar*********0@gmail.com",pan:"******591G",gender:"Male",pic:null};
 let UD;try{UD=Object.assign({},UD0,JSON.parse(localStorage.getItem(UKEY)||"{}"))}catch(e){UD=Object.assign({},UD0)}
 const saveU=()=>{try{localStorage.setItem(UKEY,JSON.stringify(UD));return true}catch(e){toast("Could not save. Storage is full.");return false}};
-const picSrc=()=>UD.pic||PIC;
+const initials=()=>{const w=(UD.name||"").trim().split(/\s+/).filter(Boolean);return(((w[0]||"")[0]||"")+((w[1]||"")[0]||"")).toUpperCase()||"?"};
+const avSvg=()=>"data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><style>.b{fill:#faf3f3}.t{fill:#a8595e}@media(prefers-color-scheme:dark){.b{fill:#2b2021}.t{fill:#e0959b}}</style><circle class="b" cx="50" cy="50" r="50"/><text class="t" x="50" y="50" dy=".35em" text-anchor="middle" font-family="Roboto,Arial,sans-serif" font-weight="600" font-size="42">${initials().replace(/&/g,"&amp;").replace(/</g,"&lt;")}</text></svg>`);
+const picSrc=()=>UD.pic||(UD.nopic?avSvg():PIC);
 const pic=(p,w)=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.7}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const PI={
  wallet:pic('<rect x="3" y="6.5" width="18" height="13" rx="2.6"/><path d="M7 6.5V5.4A1.9 1.9 0 018.9 3.5H18"/><path d="M15.5 11.6H21v3.4h-5.5a1.7 1.7 0 010-3.4z"/>'),
@@ -1391,11 +1393,11 @@ function editName(){
 function saveName(){
  const v=document.getElementById("edv").value.trim().replace(/\s+/g," "),e=document.getElementById("eerr");
  if(!/^[\p{L}][\p{L} .'-]{1,59}$/u.test(v)){e.textContent="Enter a valid name (letters and spaces only).";return}
- UD.name=v;if(!saveU())return;closeDlg();openPersonal();
+ UD.name=v;if(!saveU())return;closeDlg();openPersonal();refreshPics();
  const pn=document.querySelector(".sheet.prof .pnm");if(pn)pn.textContent=v;toast("Name updated")}
 function picMenu(){
  const row=(ic,t,oc,c)=>`<button class="dr ${c||""}" onclick="${oc}">${ic}<span>${t}</span></button>`;
- dlg(`<div class="dt2">Profile photo</div>${row(IC_CAM,"Take photo","pickPic('cam')")}${row('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></svg>',"Choose from gallery","pickPic('gal')")}${UD.pic?row('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>',"Remove photo","removePic()","rm"):""}`)}
+ dlg(`<div class="dt2">Profile photo</div>${row(IC_CAM,"Take photo","pickPic('cam')")}${row('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></svg>',"Choose from gallery","pickPic('gal')")}${(UD.pic||!UD.nopic)?row('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>',"Remove photo","removePic()","rm"):""}`)}
 function pickPic(kind){
  closeDlg();const i=document.createElement("input");i.type="file";i.accept="image/*";if(kind=="cam")i.setAttribute("capture","user");
  i.style.display="none";document.body.appendChild(i);
@@ -1411,7 +1413,7 @@ function readPic(f){
    refreshPics();toast("Profile photo updated")};
   im.onerror=()=>toast("Could not read that image.");im.src=r.result};
  r.onerror=()=>toast("Could not read that image.");r.readAsDataURL(f)}
-function removePic(){closeDlg();UD.pic=null;saveU();refreshPics();toast("Profile photo removed")}
+function removePic(){closeDlg();UD.pic=null;UD.nopic=true;saveU();refreshPics();toast("Profile photo removed")}
 function editField(k){
  const m=k=="mobile",ttl=m?"Edit mobile number":"Edit email";
  dlg(`<div class="dt2">${ttl}</div><input id="edv" ${m?'type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"':'type="email" inputmode="email" placeholder="name@example.com" autocapitalize="off"'} autocomplete="off"><div class="eerr" id="eerr"></div>
@@ -1556,7 +1558,7 @@ function closeGr(){
  setTimeout(()=>m.remove(),200)}
 function grFill(b){const ta=document.getElementById("grin");ta.value=b.querySelector("span").textContent;ta.dispatchEvent(new Event("input"));ta.focus()}
 function grSend(){const ta=document.getElementById("grin");if(!ta||!ta.value.trim())return}
-function resetAll(b){if(confirm("Reset cash and clear all holdings and orders?")){st={cash:START,hold:{},orders:[],fp:{},fc:[]};save();document.querySelectorAll(".sheet.prof,.sheet.bal,.sheet.stg,.sheet.acc,.sheet.pd").forEach(x=>x.remove());render()}}
+function resetAll(b){if(confirm("Reset cash and clear all holdings and orders?")){st={cash:START,hold:{},orders:[],fp:{},fc:[]};save();UD.pic=null;UD.nopic=true;saveU();refreshPics();document.querySelectorAll(".sheet.prof,.sheet.bal,.sheet.stg,.sheet.acc,.sheet.pd").forEach(x=>x.remove());render()}}
 function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 
 /* ---------- Device approval lock ---------- */
