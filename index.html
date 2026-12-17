@@ -447,6 +447,10 @@ html,body{overscroll-behavior-y:none}
 .sheet.pc .pcc .seg button{flex:1;height:auto;min-width:0;margin:-1px 0;padding:0;border:1px solid transparent;border-radius:0;background:none;box-shadow:none;font-size:11px;font-weight:400;color:var(--mute)}
 .sheet.pc .pcc .seg button.on{border-color:var(--ink);color:var(--ink);font-weight:500}
 .sheet.pc .pcc:has(.seg){bottom:38px}
+.sheet.pc.sc .pcc{left:auto;right:15px}
+.sheet.pc .qsb{position:absolute;left:18px;bottom:41px;display:flex;gap:8px;z-index:3}
+.sheet.pc .qsb button{width:48px;height:36px;border:0;border-radius:10px;color:#fff;font-size:15px;font-weight:600}
+.sheet.pc .qsl{background:var(--dn)}.sheet.pc .qsg{background:var(--up)}
 .sheet.pc .pbn{padding:17px 15px 14px;border-bottom:1px solid var(--line)}
 .sheet.pc .pbc{font-size:13px;line-height:18px;gap:8px}.sheet.pc .pbc svg{width:14px;height:14px}
 .sheet.pc .pbm{margin-top:4px;font-size:11px;line-height:15px}
@@ -905,8 +909,10 @@ function syncLast(){const d=CH.data;if(!d||!["1D","5D","M1","M2","M5"].includes(
 function setRange(r){CH.range=r;CH.scrub=-1;updateRng();loadChart()}
 function toggleType(){CH.type=CH.type=="line"?"candle":"line";CH.scrub=-1;updateRng();updateSheet()}
 const IC_LINE='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16l4.5-6 3.5 3 3.5-6 3 2.5 3-5"/></svg>';
-const IC_BRUSH='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.622 17.897-10.68-2.913"/><path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z"/></svg>';
+const IC_BRUSH='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4L9.5 18.5 5 19.5l1-4.5z"/><path d="M12.5 7.5l4 4"/><path d="M3 21.5c2.5-1.2 5 1.2 7.5 0"/></svg>';
 const IC_SET='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+const IC_FX='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5c-2.2 0-3.2 1.2-3.5 3.2L9.3 18c-.3 1.6-1.2 2.5-2.8 2.5"/><path d="M6.5 11h5"/><path d="M14.5 11.5l5 6.5M19.5 11.5l-5 6.5"/></svg>';
+const IC_SWIRL='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5a4.5 4.5 0 1 1-4.5 4.5"/><path d="M12 3a9 9 0 0 1 9 9"/><path d="M12 21a9 9 0 0 1-9-9"/></svg>';
 const IC_CNDL='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3M8 15v3M16 6v3M16 17v3"/><rect x="5.5" y="6" width="5" height="9" rx="1.2"/><rect x="13.5" y="9" width="5" height="8" rx="1.2"/></svg>';
 const IC_BACK='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>';
 const IC_ALARM='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.6 1.6M3.5 6.5l3-2.6M20.5 6.5l-3-2.6"/></svg>';
@@ -1060,8 +1066,8 @@ function openFull(){
  PC.bar=PC.tool=PC.p1=null;PC.split=0;CH.range=TFR[PC.tf];CH.key="";CH.data=null;CH.type="candle";
  if(PC.fno&&OC.id!=id){OC.id=id;OC.exp=null;OC.first=false;OC.failUntil=0;OC.ts=0;OC.data=synthChain(id);OC.exp=OC.data.exp;loadChain()}
  const el=document.createElement("div");el.className="sheet fc pc";
- el.innerHTML=`<div class="pt"><button onclick="closePro()" aria-label="Close">${GRI.x}</button><button onclick="soon()" aria-label="Search">${IC_SRCH}</button><button class="tf" id="pctf" data-bar="tf" onclick="pcBar('tf')">${PC.tf}</button><button data-bar="draw" onclick="pcBar('draw')" aria-label="Draw">${IC_BRUSH}</button><button data-bar="ind" onclick="pcBar('ind')" aria-label="Indicators"><i style="font:italic 22px serif">ƒx</i></button><button data-split onclick="pcSplit()" aria-label="Split chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="4" width="17" height="16" rx="4"/><path d="M3.5 14.5h17"/><path d="M3.5 14.5h17v1.5a2.5 2.5 0 0 1-2.5 2.5H6a2.5 2.5 0 0 1-2.5-2.5z" fill="currentColor" stroke="none"/></svg></button><button onclick="soon()">${IC.ring.replace('width="30" height="30"','width="24" height="24"')}</button><button onclick="soon()" aria-label="Settings">${IC_SET}</button></div><div id="pcr"></div>
- <div class="pcw"><canvas id="cvP"></canvas><div class="pch" id="pch"></div><div class="pld" id="pld">Loading chart…</div><div class="pcc" id="pcc"></div><button class="pjmp" onclick="PC.off=0;drawPro()" aria-label="Latest">${IC_UP.replace('M5 15l7-7 7 7','M7 17L17 7M8 7h9v9')}</button></div><div class="pcw pco"><canvas id="cvO"></canvas><div class="pch" id="pch2"></div></div><div id="pbt"></div>`;
+ el.innerHTML=`<div class="pt"><button onclick="closePro()" aria-label="Close">${GRI.x}</button><button onclick="soon()" aria-label="Search">${IC_SRCH}</button><button class="tf" id="pctf" data-bar="tf" onclick="pcBar('tf')">${PC.tf}</button><button data-bar="draw" onclick="pcBar('draw')" aria-label="Draw">${IC_BRUSH}</button><button data-bar="ind" onclick="pcBar('ind')" aria-label="Indicators">${IC_FX}</button><button data-split onclick="pcSplit()" aria-label="Split chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M4 12h16"/></svg></button><button onclick="soon()" aria-label="GR-1">${IC_SWIRL}</button><button onclick="soon()" aria-label="Settings">${IC_SET}</button></div><div id="pcr"></div>
+ <div class="pcw"><canvas id="cvP"></canvas><div class="pch" id="pch"></div><div class="pld" id="pld">Loading chart…</div><div class="pcc" id="pcc"></div><div class="qsb" id="qsb"></div><button class="pjmp" onclick="PC.off=0;drawPro()" aria-label="Latest">${IC_UP.replace('M5 15l7-7 7 7','M7 17L17 7M8 7h9v9')}</button></div><div class="pcw pco"><canvas id="cvO"></canvas><div class="pch" id="pch2"></div></div><div id="pbt"></div>`;
  document.body.appendChild(el);wirePro(el.querySelector("#cvP"));wirePro(el.querySelector("#cvO"));
  clearInterval(PC.t);PC.t=setInterval(pcTick,1200);loadChart();pcTick()}
 function closePro(){clearInterval(PC.t);document.querySelector(".sheet.pc")?.remove();CH.range="1D";CH.key="";CH.data=null;if(sel&&document.querySelector(".sheet.dt"))loadChart()}
@@ -1111,6 +1117,7 @@ function pcSeries(view=PC.view){
  b=q&&q.ltp>0?q.ltp/Math.max(.01,f(P[PC.id].ltp,Date.now()/1000)):1,o=[],h=[],l=[],c=[];
  for(let i=0;i<d.c.length;i++){const t=d.t[i],a=b*f(d.o[i],t),z=b*f(d.c[i],t),x=b*f(call?d.h[i]:d.l[i],t),y=b*f(call?d.l[i]:d.h[i],t);o.push(a);c.push(z);h.push(Math.max(a,z,x,y));l.push(Math.min(a,z,x,y))}
  return{t:d.t,o,h,l,c,opt:1}}
+function pcSell(){if(!PC.fno||!OC.data||!PC.k)return;const k=fpKey({id:PC.id,exp:OC.data.exp,k:PC.k,call:PC.side=="call"}),p=st.fp[k];if(!p)return toast("No open position in this contract");const n=Math.min(PC.lots*(LOTS[PC.id]||1),p.q);PC.keep=1;try{fpExit(k,n)}finally{PC.keep=0}OC.id=PC.id;pcTick()}
 function pcTick(){
  const el=document.querySelector(".sheet.pc");if(!el){clearInterval(PC.t);return}
  const id=PC.id,o=P[id];
@@ -1132,10 +1139,8 @@ function pcTick(){
   bal=st.cash.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
   ov=PC.split?"":PC.sc?`<div class="seg">${[["call","Call"],["idx",o.k=="ix"?"Index":"Stock"],["put","Put"]].map(([v,t])=>`<button class="${PC.view==v?"on":""}" onclick="pcView('${v}')">${t}</button>`).join("")}</div>`
    :`<small>${fexp(ex)} • ${fk(PC.k)}</small><div class="r"><button class="cl" onclick="pcOpen(1)">Call</button><button class="pu" onclick="pcOpen(0)">Put</button></div>`;
-  if(PC.sc&&qq)bt=`<div class="pbn"><div class="pbc" onclick="openChain(PC.id)">${id} ${fexp(ex)} ${fk(PC.k)} ${call?"Call":"Put"}${IC_DN}</div><div class="pbm">Mkt ${pf(qq.ltp)}</div>
-   <div class="pbr"><span>Balance : ₹${Math.round(st.cash).toLocaleString("en-IN")}</span><span><u>To buy</u> ₹${req.toLocaleString("en-IN")}<button class="rf" onclick="OC.ts=0;pcTick()" aria-label="Refresh">↻</button></span></div>
-   <div class="pbg"><button class="gb ${low?"off":""}" onclick="pcBuy()">Buy</button><div class="stp"><button onclick="pcQty(-1)" aria-label="Less">${IC_MIN}</button><b>${n}</b><button onclick="pcQty(1)" aria-label="More">${IC_PLS}</button></div>${low?`<button class="am2" onclick="openAddMoney()">Add money</button>`:""}</div></div>`;
-  bt+=`<div class="pbb"><div>F&amp;O <b>₹${bal}</b></div><div class="pbs">${PC.sc?"":`<button class="chn" onclick="openChain(PC.id)">${IC.link.replace('width="16" height="16"','width="22" height="22"')}Chain</button>`}<button class="scp" onclick="pcScalp()">Scalper<i class="pcg ${PC.sc?"on":""}"></i></button></div></div>`}
+  bt+=`<div class="pbb"><div>F&amp;O <b>₹${bal}</b></div><div class="pbs">${`<button class="chn" onclick="openChain(PC.id)">${IC.link.replace('width="16" height="16"','width="22" height="22"')}Chain</button>`}<button class="scp" onclick="pcScalp()">Scalper<i class="pcg ${PC.sc?"on":""}"></i></button></div></div>`}
+ el.classList.toggle("sc",!!PC.sc);const qv=PC.sc&&PC.fno&&OC.data&&PC.k&&pcQ()?`<button class="qsl" onclick="pcSell()">S</button><button class="qsg" onclick="pcBuy()">B</button>`:"";const qb=el.querySelector("#qsb");if(qb._h!==qv){qb.innerHTML=qv;qb._h=qv}
  const oc=el.querySelector("#pcc");if(oc._h!==ov){oc.innerHTML=ov;oc._h=ov}
  const bx=el.querySelector("#pbt");if(bx._h!==bt){bx.innerHTML=bt;bx._h=bt}
  drawPro()}
