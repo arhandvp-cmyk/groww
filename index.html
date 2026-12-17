@@ -404,7 +404,7 @@ html,body{overscroll-behavior-y:none}
 .pcc{position:absolute;left:14px;bottom:14px;display:flex;flex-direction:column;gap:8px}
 .pcc small{font-size:14px;color:var(--mute);padding-left:6px}
 .pcc .r{display:flex;gap:10px}.pcc .r button{height:50px;padding:0 30px;border:0;border-radius:14px;font-size:18px;font-weight:600}
-.pcc .cl{background:var(--uptint);color:var(--up)}.pcc .pu{background:var(--dntint);color:var(--dn)}
+.pcc .pcl{background:var(--uptint);color:var(--up)}.pcc .pu{background:var(--dntint);color:var(--dn)}
 .seg{display:flex;border:1px solid var(--line);border-radius:22px;background:var(--bg);padding:2px}
 .seg button{height:40px;padding:0 18px;border:1.5px solid transparent;border-radius:6px;background:none;color:var(--mute);font-size:17px}
 .seg .on{color:var(--ink);font-weight:500;border-color:var(--ink)}
@@ -433,7 +433,7 @@ html,body{overscroll-behavior-y:none}
 .sheet.pc .pch b{font-size:12.5px;line-height:16px;border:0}
 .sheet.pc .pch span[style]{font-size:11px!important}
 .sheet.pc .pcc{left:15px;bottom:41px;gap:5px}
-.sheet.pc .pcc small{font-size:11px;padding-left:16px}
+.sheet.pc .pcc small{font-size:11px;padding-left:16px;color:var(--ink)}
 .sheet.pc .pcc .r{gap:8px}.sheet.pc .pcc .r button{width:50px;height:30px;padding:0;border-radius:8px;font-size:12px}
 .sheet.pc .pbb{margin-top:0;padding:8px 15px calc(9px + env(safe-area-inset-bottom));font-size:12px}
 .sheet.pc .pbs{gap:5px}
@@ -470,6 +470,9 @@ html,body{overscroll-behavior-y:none}
 .sheet.pc .gb,.sheet.pc .am2{font-weight:600}
 .sheet.pc .pbr>span:last-child{display:flex;align-items:center}
 .sheet.pc [data-bar].act,.sheet.pc [data-split].act{background:var(--soft);border-radius:8px}
+.sheet.pc .pt>button:not([aria-label="GR-1"]) svg,.sheet.pc .pt>button:not([aria-label="GR-1"]) svg *{stroke-width:1.4px}
+.sheet.pc .pt [data-split] svg{width:22px;height:22px;opacity:.28;transition:opacity .15s}
+.sheet.pc.sc .pt [data-split] svg,.sheet.pc.split .pt [data-split] svg{opacity:1}
 #pcr{display:none;gap:8px;overflow-x:auto;align-items:center;padding:5px 15px;border-bottom:1px solid var(--line);scrollbar-width:none;flex:0 0 auto}
 #pcr.tf,#pcr.draw,#pcr.ind{display:flex}
 #pcr button{flex:0 0 auto;height:26px;min-width:38px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:none;font-size:11.5px;font-weight:500;white-space:nowrap}
@@ -1144,7 +1147,7 @@ function pcTick(){
   const ex=OC.data.exp,lot=LOTS[id]||1,n=PC.lots*lot,qq=pcQ(),req=qq?Math.round(qq.ltp*n):0,low=!!qq&&qq.ltp*n>st.cash,
   bal=st.cash.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
   ov=PC.split?"":PC.sc?`<div class="seg">${[["call","Call"],["idx",o.k=="ix"?"Index":"Stock"],["put","Put"]].map(([v,t])=>`<button class="${PC.view==v?"on":""}" onclick="pcView('${v}')">${t}</button>`).join("")}</div>`
-   :`<small>${fexp(ex)} • ${fk(PC.k)}</small><div class="r"><button class="cl" onclick="pcOpen(1)">Call</button><button class="pu" onclick="pcOpen(0)">Put</button></div>`;
+   :`<small>${fexp(ex)} • ${fk(PC.k)}</small><div class="r"><button class="pcl" onclick="pcOpen(1)">Call</button><button class="pu" onclick="pcOpen(0)">Put</button></div>`;
   const RF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v4.6h-4.6"/></svg>',
   inr=x=>Math.round(x).toLocaleString("en-IN");
   if(PC.sc&&qq)bt+='<div class="pbn"><div class="pbc" onclick="openChain(PC.id)">'+id+' '+fexp(ex)+' '+fk(PC.k)+' '+(PC.side=="put"?"Put":"Call")+IC_DN+'</div><div class="pbm">Mkt '+pf(qq.ltp)+'</div>'
