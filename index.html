@@ -158,22 +158,30 @@ main>h2:first-child{margin-top:14px}
 .dl.list{margin:0 14.5px}
 .dbar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:14px;padding:12px 14.5px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:5}
 .dbar button{flex:1;height:42px;border:0;border-radius:10px;background:var(--uptint);color:var(--acc);font-size:13.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:9px}
-.ocsp{font-size:14px;margin-top:2px}.ocsp b{font-size:18px;margin-right:6px}
-.ocx{display:flex;gap:8px;overflow:auto;margin:12px -16px 0;padding:0 16px}.ocx .chip{flex:0 0 auto}
-.ocsum{display:flex;justify-content:space-between;text-align:center;margin:12px 0;padding:10px 22px;border:1px solid var(--line);border-radius:14px}
-.ocsum small{display:block;color:var(--mute);font-size:11px}.ocsum b{font-size:14px}
-.och,.ocr{display:grid;grid-template-columns:1fr 1fr 72px 1fr 1fr;align-items:center}
-.sheet.oc{padding-top:0}.oc .bk{margin-top:calc(12px + env(safe-area-inset-top))}
-.och{position:sticky;top:0;background:var(--bg);z-index:2;font-size:10px;letter-spacing:1px;color:var(--mute);font-weight:500;padding:calc(8px + env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}.och span{text-align:center}
-.ocr{height:42px;border-bottom:1px solid var(--line);font-size:12.5px;cursor:pointer}
-.oc1{position:relative;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}.oc1 span{position:relative;z-index:1}
-.ob{position:absolute;top:11px;bottom:11px;left:0;opacity:.22}.ob.c{background:var(--dn)}.ob.p{background:var(--up);left:auto;right:0}
-.oc2{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;font-weight:500}.oc2 small{font-size:10px;font-weight:500}
-.oc1.itm,.oc2.itm{background:var(--soft)}.ock{text-align:center;font-weight:600}
-.ocspot{display:flex;align-items:center;justify-content:center;height:28px;position:relative}
-.ocspot:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--mute);opacity:.5}
-.ocspot span{position:relative;background:var(--ink);color:var(--bg);font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px}
-.ocnote{font-size:11px;color:var(--mute);margin:12px 0 0;line-height:1.5}
+.sheet.oc{padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+.ocw{position:sticky;top:0;z-index:4;background:var(--bg)}
+.oct{display:flex;align-items:center;height:calc(64px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0 6px}
+.ocb{width:46px;height:46px;display:grid;place-items:center;background:none;border:0;color:var(--ink)}.ocb svg{width:24px;height:24px}
+.ocn{display:flex;align-items:center;gap:6px;background:none;border:0;padding:8px 4px;font-size:18px;font-weight:600;color:var(--ink)}.ocn svg{width:22px;height:22px}
+.ocg{flex:1}
+.och,.ocr{display:grid;grid-template-columns:31% 38% 31%}
+.och{height:58px;align-items:stretch;border-bottom:1px solid var(--line);font-size:15px;font-weight:600;color:var(--mute)}
+.och>div{display:flex;align-items:center}.och>div:first-child{padding-left:24px}.och>div:last-child{justify-content:flex-end;padding-right:18px}
+.och>*+*,.ocr>*+*{border-left:1px solid var(--line)}
+.oce{display:flex;align-items:center;justify-content:center;gap:4px;height:100%;background:none;border:0;border-left:1px solid var(--line);color:var(--ink);font-size:18px;font-weight:600}.oce svg{width:20px;height:20px}
+.ocr{min-height:57px;align-items:stretch;cursor:pointer}
+.oca{display:flex;flex-direction:column;justify-content:center;padding:8px 0 8px 24px;min-width:0}.oca.rt{align-items:flex-end;padding:8px 18px 8px 0}
+.oca b{font-size:15px;font-weight:500;line-height:20px}.oca small{font-size:14px;font-weight:500;line-height:20px}
+.ocq{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0}
+.ocq b{font-size:15px;font-weight:600;line-height:20px}
+.obr{position:relative;width:100%;height:20px}.obr i{position:absolute;top:8px;height:3px;border-radius:2px}.obr i.c{right:50%;background:var(--dn)}.obr i.p{left:50%;background:var(--up)}
+.ocspot{position:relative;height:0;z-index:2}
+.ocspot:before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--ink)}
+.ocspot span{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;padding:3px 14px;border-radius:14px;white-space:nowrap}
+.ocm{position:fixed;inset:0;z-index:12}.ocmd{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.ocms{position:absolute;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:8px 0 calc(16px + env(safe-area-inset-bottom))}
+.ocmh{padding:14px 24px;font-size:13px;color:var(--mute);font-weight:600}
+.ocms button{display:block;width:100%;text-align:left;background:none;border:0;padding:14px 24px;font-size:15px;font-weight:500;color:var(--ink)}.ocms button.on{font-weight:700;background:var(--soft)}
 .sheet.prof{padding:0 0 40px}
 .pbar{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;height:calc(67px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0 10px}.pbar .bi{width:44px;height:44px}.pbar .bi svg{width:19px;height:19px}.pbar .bi:last-child svg{width:20px;height:20px}.pic svg{width:23px;height:23px}.pfam svg:first-child{width:16px;height:16px}
 .pid{text-align:center;padding-top:16.5px}
@@ -1257,17 +1265,27 @@ function ocRows(d=OC.data,id=OC.id){if(!d)return[];const spot=P[id].ltp,z={ltp:0
  return d.src=="sim"?d.rows.map(r=>priceRow(d,r,spot)):d.rows.map(r=>({k:r.k,c:Object.assign({},z,r.c),p:Object.assign({},z,r.p)}))}
 const fo=n=>n>=1e7?(n/1e7).toFixed(2)+"Cr":n>=1e5?(n/1e5).toFixed(2)+"L":n>=1e3?(n/1e3).toFixed(1)+"K":String(Math.round(n));
 const fk=k=>num(k).replace(/\.00$/,"");
+const OCI=(()=>{const f=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+ return{back:f('<path d="M19 12H5M11 6l-6 6 6 6"/>'),dn:f('<path d="M6 9l6 6 6-6"/>'),
+ candle:f('<path d="M7 3v3M7 14v4M17 6v3M17 17v3"/><rect x="4.5" y="6" width="5" height="8" rx="1.5"/><rect x="14.5" y="9" width="5" height="8" rx="1.5"/>'),
+ gear:f('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>')}})();
+function ocMenu(kind){
+ document.querySelector(".ocm")?.remove();const d=OC.data;if(!d)return;
+ const it=kind=="exp"?d.expiries.map(e=>({v:e,t:fexp(e),on:e==OC.exp})):[...FNO].filter(i=>P[i]).map(i=>({v:i,t:P[i].name,on:i==OC.id}));
+ const m=document.createElement("div");m.className="ocm";
+ m.innerHTML=`<div class="ocmd" onclick="this.parentNode.remove()"></div><div class="ocms"><div class="ocmh">${kind=="exp"?"Select expiry":"Select instrument"}</div>${it.map(x=>`<button class="${x.on?"on":""}" onclick="ocSel('${kind}','${x.v}')">${x.t}</button>`).join("")}</div>`;
+ document.body.appendChild(m)}
+function ocSel(kind,v){document.querySelector(".ocm")?.remove();if(kind=="exp"){if(v!=OC.exp)setExp(v)}else if(v!=OC.id)openChain(v)}
 function openChain(id){
  if(!FNO.has(id))return toast("Option chain is not available for this instrument.");
  OC.id=id;OC.exp=null;OC.data=null;OC.ts=0;OC.failUntil=0;document.querySelector(".sheet.oc")?.remove();
  const el=document.createElement("div");el.className="sheet oc";
- el.innerHTML=`<button class="bk" onclick="closeChain()">← Back</button><div class="nm2" style="margin-top:10px;font-size:17px">${P[id].name} option chain</div><div class="ocsp" id="ocspot"></div>
- <div class="ocx" id="ocexp"></div><div class="ocsum" id="ocsum"></div>
- <div class="och"><span>OI</span><span>LTP</span><span>STRIKE</span><span>LTP</span><span>OI</span></div><div id="octb"></div><div class="ocnote" id="ocnote"></div>`;
+ el.innerHTML=`<div class="ocw"><div class="oct"><button class="ocb" onclick="closeChain()" aria-label="Back">${OCI.back}</button><button class="ocn" onclick="ocMenu('id')"><span>${P[id].name}</span>${OCI.dn}</button><span class="ocg"></span><button class="ocb" onclick="soon()" aria-label="Chart">${OCI.candle}</button><button class="ocb" onclick="soon()" aria-label="Settings">${OCI.gear}</button></div>
+ <div class="och"><div>Call price</div><button class="oce" id="ocex" onclick="ocMenu('exp')"><span></span>${OCI.dn}</button><div>Put price</div></div></div><div id="octb"></div>`;
  document.body.appendChild(el);
  OC.data=synthChain(id);OC.exp=OC.data.exp;OC.first=true;drawChain(true);
  loadChain()}
-function closeChain(){OC.id=null;document.querySelectorAll(".cs,.sheet.ord,.sheet.oc").forEach(x=>x.remove())}
+function closeChain(){OC.id=null;document.querySelectorAll(".cs,.sheet.ord,.sheet.oc,.ocm").forEach(x=>x.remove())}
 async function loadChain(){
  const id=OC.id;if(!id||!apiBase()||Date.now()<OC.failUntil)return;
  try{const j=await apiGet("/options?s="+encodeURIComponent(id)+(OC.exp?"&e="+OC.exp:""),10000);
@@ -1278,24 +1296,20 @@ async function loadChain(){
   if(OC.data&&OC.data.src!="sim"&&OC.exp!=OC.data.exp){OC.exp=OC.data.exp;toast("Could not load that expiry.");drawChain(true)}}}
 function setExp(e){OC.exp=e;OC.first=true;OC.failUntil=0;
  if(!OC.data||OC.data.src=="sim"){OC.data=synthChain(OC.id,e);drawChain(true)}
- else{const x=document.getElementById("octb");if(x)x.style.opacity=.4;document.querySelectorAll("#ocexp .chip").forEach(c=>c.classList.toggle("on",c.textContent==fexp(e)))}
+ else{const x=document.getElementById("octb");if(x)x.style.opacity=.4;{const x2=document.querySelector("#ocex span");if(x2)x2.textContent=fexp(e)}}
  loadChain()}
 function drawChain(full){
  const el=document.querySelector(".sheet.oc");if(!el||!OC.data)return;const d=OC.data,id=OC.id,o=P[id];
- if(full)el.querySelector("#ocexp").innerHTML=d.expiries.map(e=>`<button class="chip ${e==OC.exp?"on":""}" onclick="setExp('${e}')">${fexp(e)}</button>`).join("");
- el.querySelector("#ocspot").innerHTML=`<b>${money(id)}</b> <span class="${cls(dlt(id))}">${cfmt(id)}</span>`;
+ const ex=el.querySelector("#ocex span");if(ex)ex.textContent=fexp(OC.exp||d.exp);
  const all=ocRows(),spot=o.ltp;let ai=0,bd=1e18;all.forEach((r,i)=>{const x=Math.abs(r.k-spot);if(x<bd){bd=x;ai=i}});
  const vis=all.slice(Math.max(0,ai-12),Math.min(all.length,ai+13)),mx=Math.max(1,...all.map(r=>Math.max(r.c.oi,r.p.oi)));
- const tc=all.reduce((a,r)=>a+r.c.oi,0),tp=all.reduce((a,r)=>a+r.p.oi,0);
- el.querySelector("#ocsum").innerHTML=`<div><small>Call OI</small><b>${fo(tc)}</b></div><div><small>PCR</small><b>${tc?(tp/tc).toFixed(2):"--"}</b></div><div><small>Put OI</small><b>${fo(tp)}</b></div>`;
- const pcs=x=>`<small class="${(x||0)>=0?"up":"dn"}">${(x||0)>=0?"+":""}${(x||0).toFixed(1)}%</small>`;
- let h="",placed=false;const spotRow=`<div class="ocspot"><span>${o.name} ${money(id)}</span></div>`;
+ const px=x=>x>0?fmt(x):"--",w=v=>Math.min(40,(v||0)/mx*40).toFixed(1),
+  pcs=x=>{const v=x||0;return `<small class="${v>=0?"up":"dn"}">${v>=0?"+":"-"}${Math.abs(v).toFixed(2)}%</small>`};
+ let h="",placed=false;const spotRow=`<div class="ocspot"><span>${money(id)} &nbsp;|&nbsp; ${cfmt(id)}</span></div>`;
  vis.forEach(r=>{if(!placed&&r.k>spot){placed=true;h+=spotRow}
-  const ci=r.k<spot,pi=r.k>spot;
-  h+=`<div class="ocr" onclick="ocPick(event,${r.k})"><div class="oc1 ${ci?"itm":""}"><i class="ob c" style="width:${r.c.oi/mx*100}%"></i><span>${fo(r.c.oi)}</span></div><div class="oc2 ${ci?"itm":""}">${r.c.ltp.toFixed(2)}${pcs(r.c.pc)}</div><div class="ock">${fk(r.k)}</div><div class="oc2 ${pi?"itm":""}">${r.p.ltp.toFixed(2)}${pcs(r.p.pc)}</div><div class="oc1 ${pi?"itm":""}"><i class="ob p" style="width:${r.p.oi/mx*100}%"></i><span>${fo(r.p.oi)}</span></div></div>`});
+  h+=`<div class="ocr" onclick="ocPick(event,${r.k})"><div class="oca"><b>${px(r.c.ltp)}</b>${pcs(r.c.pc)}</div><div class="ocq"><b>${fk(r.k)}</b><div class="obr"><i class="c" style="width:${w(r.c.oi)}%"></i><i class="p" style="width:${w(r.p.oi)}%"></i></div></div><div class="oca rt"><b>${px(r.p.ltp)}</b>${pcs(r.p.pc)}</div></div>`});
  if(!placed)h+=spotRow;
  const tb=el.querySelector("#octb");tb.innerHTML=h;tb.style.opacity=1;
- el.querySelector("#ocnote").textContent="";
  if(OC.first){OC.first=false;el.querySelector(".ocspot")?.scrollIntoView({block:"center"})}}
 function ocTick(){if(!OC.id||!document.querySelector(".sheet.oc"))return;drawChain(false);if(OC.data&&OC.data.src!="sim"?Date.now()-OC.ts>20000:(apiBase()&&Date.now()>=OC.failUntil&&Date.now()-OC.ts>30000))loadChain()}
 
