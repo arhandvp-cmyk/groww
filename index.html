@@ -1145,7 +1145,7 @@ function pcTick(){
   bal=st.cash.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
   ov=PC.split?"":PC.sc?`<div class="seg">${[["call","Call"],["idx",o.k=="ix"?"Index":"Stock"],["put","Put"]].map(([v,t])=>`<button class="${PC.view==v?"on":""}" onclick="pcView('${v}')">${t}</button>`).join("")}</div>`
    :`<small>${fexp(ex)} • ${fk(PC.k)}</small><div class="r"><button class="cl" onclick="pcOpen(1)">Call</button><button class="pu" onclick="pcOpen(0)">Put</button></div>`;
-  const RF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v4.6h-4.6"/></svg>",
+  const RF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v4.6h-4.6"/></svg>',
   inr=x=>Math.round(x).toLocaleString("en-IN");
   if(PC.sc&&qq)bt+='<div class="pbn"><div class="pbc" onclick="openChain(PC.id)">'+id+' '+fexp(ex)+' '+fk(PC.k)+' '+(PC.side=="put"?"Put":"Call")+IC_DN+'</div><div class="pbm">Mkt '+pf(qq.ltp)+'</div>'
    +'<div class="pbr"><span>Balance : ₹'+inr(st.cash)+'</span><span><u>To buy</u> ₹'+inr(req)+' <button class="rf" onclick="pcTick()" aria-label="Refresh">'+RF+'</button></span></div>'
