@@ -398,7 +398,7 @@ html,body{overscroll-behavior-y:none}
 @media(prefers-color-scheme:dark){#abx{background:#08080a;color:#e8e9ec}.lkc{background:#1f2023}}
 /* pro chart */
 .sheet.oc{z-index:9}
-.sheet.pc{padding:0;overflow:hidden;display:flex;flex-direction:column;z-index:8}
+.sheet.pc{padding:0;overflow:hidden;display:flex;flex-direction:column;z-index:8}.sheet.pc.hi{z-index:10}
 .pt{position:relative;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 6px 8px;border-bottom:1px solid var(--line);background:var(--bg);z-index:3}
 .pt>button{height:42px;min-width:42px;display:grid;place-items:center;background:none;border:0;color:var(--ink)}
 .pt .tf{font-size:21px;padding:0 4px}
@@ -1183,7 +1183,7 @@ function ctWin(){if(TC.v=="c"){TC.m={1:3,3:5,5:15,15:1}[TC.m]||1;TC.off=-6;tkLbl
 function openCtChart(){
  if(!CT.id||!FNO.has(CT.id))return;const id=CT.id,k=CT.k,side=CT.call?"call":"put",prev=sel;
  closeContract();if(document.querySelector(".sheet.pc"))closePro();
- sel=id;openFull();PC.fromCt=prev;PC.sc=1;PC.k=k;PC.side=side;PC.view=side;PC.x=-1;pcTick()}
+ sel=id;openFull();const pcs=document.querySelector(".sheet.pc");if(!pcs){sel=prev;return}pcs.classList.add("hi");PC.fromCt=prev;PC.sc=1;PC.k=k;PC.side=side;PC.view=side;PC.x=-1;pcTick()}
 function closeCtChart(){clearInterval(TC.t);clearInterval(TC.p);clearInterval(TC.hp);document.querySelector(".sheet.tkc")?.remove()}
 function ctTick(){
  const el=document.querySelector(".sheet.tkc");if(!el){clearInterval(TC.t);clearInterval(TC.p);clearInterval(TC.hp);return}
