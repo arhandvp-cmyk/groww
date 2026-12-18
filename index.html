@@ -572,6 +572,7 @@ const dlt=id=>P[id].ltp-P[id].open;
 const money=id=>P[id].ltp>0?P[id].cur+num(P[id].ltp,P[id].cur=="$"?"en-US":"en-IN"):"--";
 const cfmt=id=>P[id].ltp>0?`${dlt(id)>=0?"+":"-"}${num(Math.abs(dlt(id)))} (${Math.abs(chg(id)).toFixed(2)}%)`:"";
 const dtxt=id=>`${dlt(id)>=0?"+":"-"}${num(Math.abs(dlt(id)))}`;
+const ptxt=id=>`${dlt(id)>=0?"+":"-"}${Math.abs(chg(id)).toFixed(2)}%`;
 const value=()=>st.cash+Object.entries(st.hold).reduce((a,[s,h])=>a+h.qty*P[s].ltp,0);
 
 const S={hs:"STOCKS",tl:0,page:"stocks",sub:{stocks:"Explore",fno:"Explore",mf:"Explore",loans:"Overview"},mv:"Gainers",ft:"Equity",fm:"Gainers"};
@@ -757,7 +758,7 @@ function render(){
  document.getElementById("hd").innerHTML=`${MARK}<h1>${TITLE[pg]}</h1><button class="ib" onclick="openSearch()">${IC.search}</button><button class="ib" onclick="openGr()" aria-label="GR-1 assistant">${IC.ring}</button><button class="av" onclick="openProfile()"><img class="js-pic" alt="" src="${picSrc()}"></button>`;
  const T=pg=="stocks"||pg=="fno"?["NIFTY","SENSEX","BANKNIFTY"]:[];
  const tk=document.getElementById("tk");tk.className="tk"+(pg=="fno"?" box":"");tk.style.display=T.length?"flex":"none";
- tk.innerHTML=pg=="fno"?T.map(i=>`<div onclick="tap('${i}')"><b>${P[i].name}${expTag(i)}</b><span class="tv" data-n="${i}">${num(P[i].ltp)}</span>${cg(i)}</div>`).join(""):T.map(i=>`<div class="ti" onclick="tap('${i}')"><b>${P[i].name}</b><span data-n="${i}">${num(P[i].ltp)}</span><span class="pill ${cls(dlt(i))}"><em data-d="${i}" style="font-style:normal">${dtxt(i)}</em>${ud}</span></div>`).join("");
+ tk.innerHTML=pg=="fno"?T.map(i=>`<div onclick="tap('${i}')"><b>${P[i].name}${expTag(i)}</b><span class="tv" data-n="${i}">${num(P[i].ltp)}</span>${cg(i)}</div>`).join(""):T.map(i=>`<div class="ti" onclick="tap('${i}')"><b>${P[i].name}</b><span data-n="${i}">${num(P[i].ltp)}</span><span class="pill ${cls(dlt(i))}"><em data-d="${i}" style="font-style:normal">${ptxt(i)}</em></span></div>`).join("");
  document.getElementById("tabs").className="tabs"+(pg=="fno"?" nb":"");document.getElementById("tabs").style.display=pg=="loans"?"none":"";
  document.getElementById("tabs").innerHTML=SUBS[pg].map(s=>`<button class="${s==sub?"on":""}" onclick="S.sub['${pg}']='${s}';S.ao=0;render()">${s}</button>`).join("");
  document.getElementById("nav").innerHTML=["stocks","fno","mf","loans"].map(k=>`<button class="${pg==k?"on":""}" onclick="S.page='${k}';scrollTo(0,0);render()">${navIc(k,pg==k)}${TITLE[k]}</button>`).join("");
@@ -775,7 +776,7 @@ function updatePrices(){
  document.querySelectorAll("[data-p]").forEach(e=>{const i=e.dataset.p;e.textContent=money(i);flash(e,P[i].ltp)});
  document.querySelectorAll("[data-n]").forEach(e=>{const i=e.dataset.n;e.textContent=P[i].ltp>0?num(P[i].ltp):"--";flash(e,P[i].ltp)});
  document.querySelectorAll("[data-c]").forEach(e=>{const d=dlt(e.dataset.c);e.textContent=cfmt(e.dataset.c);e.classList.toggle("up",d>=0);e.classList.toggle("dn",d<0)});
- document.querySelectorAll("[data-d]").forEach(e=>{const i=e.dataset.d,d=dlt(i);e.textContent=dtxt(i);const p=e.parentNode;p.classList.toggle("up",d>=0);p.classList.toggle("dn",d<0)})}
+ document.querySelectorAll("[data-d]").forEach(e=>{const i=e.dataset.d,d=dlt(i);e.textContent=ptxt(i);const p=e.parentNode;p.classList.toggle("up",d>=0);p.classList.toggle("dn",d<0)})}
 
 
 /* ---------- Stock detail + orders ---------- */
