@@ -1159,39 +1159,40 @@ function ctCandles(cv,d){
  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
  const n=d.t.length,col=chartCol();g.font="10px Roboto,system-ui,sans-serif";
  if(n<1){g.fillStyle=col.mute;g.textAlign="center";g.fillText("Waiting for data…",W/2,H/2);return}
- const pL=6,pR=60,pT=16,pB=22,slot=9,vis=Math.max(8,Math.floor((W-pL-pR)/slot));
- TC.off=Math.max(0,Math.min(Math.max(0,n-8),TC.off||0));
- const e=n-TC.off,s0=Math.max(0,e-vis);let mx=-1e18,mn=1e18;
+ const pL=6,pR=60,pT=16,pB=22,slot=9*TC.z,vis=Math.max(8,Math.floor((W-pL-pR)/slot));
+ TC.off=Math.max(-(vis-4),Math.min(Math.max(0,n-8),TC.off));
+ const r=n-1-TC.off,e=Math.min(n,r+1),s0=Math.max(0,r-vis+1);let mx=-1e18,mn=1e18;
  for(let i=s0;i<e;i++){mx=Math.max(mx,d.h[i]);mn=Math.min(mn,d.l[i])}
- const pad=(mx-mn||mx*.001)*.1;mx+=pad;mn-=pad;
- const X=i=>W-pR-slot/2-(e-1-i)*slot,Y=v=>pT+(1-(v-mn)/(mx-mn))*(H-pT-pB);
+ const mid=(mx+mn)/2,half=(mx-mn||mx*.002)*.6/TC.z;mx=mid+half;mn=mid-half;
+ const X=i=>W-pR-slot/2-(r-i)*slot,Y=v=>pT+(1-(v-mn)/(mx-mn))*(H-pT-pB);
  g.lineWidth=1;g.textAlign="left";
  for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4,y=Y(v);g.strokeStyle=rgba(col.mute,.18);g.beginPath();g.moveTo(pL,y);g.lineTo(W-pR,y);g.stroke();g.fillStyle=col.mute;g.fillText(v.toFixed(2),W-pR+6,y+3)}
  g.textAlign="center";const cnt=e-s0;
  for(let j=0;j<=3;j++){const i=s0+Math.round((cnt-1)*j/3);g.fillStyle=col.mute;g.fillText(tkTime(d.t[i]*1000).slice(0,5),Math.min(W-pR-18,Math.max(pL+18,X(i))),H-6)}
  for(let i=s0;i<e;i++){const up=d.c[i]>=d.o[i],c=up?col.up:col.dn,x=X(i);g.strokeStyle=c;g.fillStyle=c;
   g.beginPath();g.moveTo(x,Y(d.h[i]));g.lineTo(x,Y(d.l[i]));g.stroke();
-  const y1=Y(Math.max(d.o[i],d.c[i])),y2=Y(Math.min(d.o[i],d.c[i]));g.fillRect(x-3,y1,6,Math.max(1.5,y2-y1))}
- const last=d.c[n-1],ly=Y(last),lc=last>=d.o[n-1]?col.up:col.dn;
- if(TC.off==0){g.save();g.setLineDash([4,4]);g.strokeStyle=lc;g.beginPath();g.moveTo(pL,ly);g.lineTo(W-pR,ly);g.stroke();g.restore();
+  const y1=Y(Math.max(d.o[i],d.c[i])),y2=Y(Math.min(d.o[i],d.c[i]));const bw=Math.max(1,slot*.33);g.fillRect(x-bw,y1,bw*2,Math.max(1.5,y2-y1))}
+ const last=d.c[n-1],ly=Math.max(pT,Math.min(H-pB,Y(last))),lc=last>=d.o[n-1]?col.up:col.dn;
+ if(TC.off<=0){g.save();g.setLineDash([4,4]);g.strokeStyle=lc;g.beginPath();g.moveTo(pL,ly);g.lineTo(W-pR,ly);g.stroke();g.restore();
   const s=last.toFixed(2),tw=g.measureText(s).width+10;g.fillStyle=lc;g.fillRect(W-pR+2,ly-9,tw,18);g.fillStyle="#fff";g.textAlign="left";g.fillText(s,W-pR+7,ly+3.5)}
- if(cv._x!=null){const i=Math.max(s0,Math.min(e-1,e-1-Math.round((W-pR-slot/2-cv._x)/slot))),x=X(i);
+ if(cv._x!=null){const i=Math.max(s0,Math.min(e-1,r-Math.round((W-pR-slot/2-cv._x)/slot))),x=X(i);
   g.strokeStyle=col.mute;g.beginPath();g.moveTo(x,pT);g.lineTo(x,H-pB);g.stroke();g.fillStyle=col.ink;g.textAlign="left";
   g.fillText(`O ${d.o[i].toFixed(2)}  H ${d.h[i].toFixed(2)}  L ${d.l[i].toFixed(2)}  C ${d.c[i].toFixed(2)}  ${tkTime(d.t[i]*1000).slice(0,5)}`,pL+2,10)}}
-function ctView(){TC.v=TC.v=="c"?"t":"c";TC.man=1;TC.off=0;TC.cx=null;tkLbl()}
-function ctWin(){if(TC.v=="c"){TC.m={1:3,3:5,5:15,15:1}[TC.m]||1;TC.off=0;tkLbl()}else tkCycle()}
+function ctView(){TC.v=TC.v=="c"?"t":"c";TC.man=1;TC.off=-6;TC.cx=null;tkLbl()}
+function ctWin(){if(TC.v=="c"){TC.m={1:3,3:5,5:15,15:1}[TC.m]||1;TC.off=-6;tkLbl()}else tkCycle()}
 function openCtChart(){
- if(!CT.id)return;closeContract();TC.key=ctKey();TC.v="t";TC.man=0;TC.m=1;TC.off=0;TC.h=null;document.querySelector(".sheet.tkc")?.remove();
+ if(!CT.id)return;closeContract();TC.key=ctKey();TC.v="t";TC.man=0;TC.m=1;TC.off=-6;TC.z=1;TC.h=null;document.querySelector(".sheet.tkc")?.remove();
  const el=document.createElement("div");el.className="sheet tkc";
  el.innerHTML=`<div class="tkh"><button class="bi" onclick="closeCtChart()" aria-label="Back">${IC_BACK}</button><div class="tkn"><b>${ctName(CT)}</b><span id="tkp"></span></div><button class="tkw" id="tkvb" onclick="ctView()"></button><button class="tkw" id="tkwb" onclick="ctWin()"></button></div>
  <div class="tkcw"><canvas id="cvT"></canvas></div>
  <div class="csb"><button class="btn sell" onclick="soon()">Sell</button><button class="btn buy" onclick="closeCtChart();ctBuy()">Buy</button></div>`;
  document.body.appendChild(el);
  const cv=el.querySelector("#cvT"),lf=()=>cv.getBoundingClientRect().left;let dn=null;
- cv.addEventListener("pointerdown",e=>{dn={x:e.clientX,o:TC.off||0,mv:0};if(TC.v!="c")cv._x=e.clientX-lf()});
+ cv.addEventListener("pointerdown",e=>{const x=e.clientX-lf();dn={x:e.clientX,y:e.clientY,o:TC.off,z:TC.z,mv:0,sc:TC.v=="c"&&x>cv.clientWidth-66};if(dn.sc&&cv.setPointerCapture)cv.setPointerCapture(e.pointerId);if(TC.v!="c")cv._x=x});
  cv.addEventListener("pointermove",e=>{if(!dn)return;if(TC.v!="c"){cv._x=e.clientX-lf();return}
-  const dx=e.clientX-dn.x;if(Math.abs(dx)>6)dn.mv=1;if(dn.mv)TC.off=Math.max(0,dn.o+Math.round(dx/9))});
- cv.addEventListener("pointerup",e=>{if(dn&&TC.v=="c"&&!dn.mv)cv._x=cv._x==null?e.clientX-lf():null;if(TC.v!="c")cv._x=null;dn=null});
+  if(dn.sc){dn.mv=1;TC.z=Math.max(.4,Math.min(5,dn.z*Math.exp((dn.y-e.clientY)/180)));return}
+  const dx=e.clientX-dn.x;if(Math.abs(dx)>6)dn.mv=1;if(dn.mv)TC.off=dn.o+Math.round(dx/(9*TC.z))});
+ cv.addEventListener("pointerup",e=>{if(dn&&dn.sc&&!dn.mv)TC.z=1;if(dn&&TC.v=="c"&&!dn.mv&&!dn.sc)cv._x=cv._x==null?e.clientX-lf():null;if(TC.v!="c")cv._x=null;dn=null});
  ["pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,()=>{dn=null;if(TC.v!="c")cv._x=null}));
  tkLbl();clearInterval(TC.t);clearInterval(TC.p);clearInterval(TC.hp);
  TC.t=setInterval(ctTick,250);TC.p=setInterval(ctPoll,1000);TC.hp=setInterval(ctHist,20000);ctTick();ctPoll();ctHist()}
