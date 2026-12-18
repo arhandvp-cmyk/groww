@@ -531,6 +531,42 @@ html,body{overscroll-behavior-y:none}
 .toast.t2 i{width:34px;height:34px;border-radius:50%;background:var(--up);display:grid;place-items:center;flex:none}
 .toast.t2 b{display:block;font-size:14px}.toast.t2 span{font-size:12.5px;opacity:.85}
 
+/* ---------- Reports & Statements ---------- */
+.sheet.rp{padding:0 0 40px;z-index:7}
+.rp .rph{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:12px;height:calc(64px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 10px}
+.rp .rph button{width:44px;height:44px;background:none;border:0;display:grid;place-items:center;color:var(--ink);flex:0 0 auto}
+.rp .rph b{flex:1;font-size:20px;font-weight:500}
+.rp .rph button.hp svg{width:26px;height:26px}
+.rp .rps{display:flex;align-items:center;gap:14px;padding:30px 18px 14px}
+.rp .rph+.rps{padding-top:18px}
+.rp .rps svg{width:52px;height:52px;flex:0 0 auto}
+.rp .rps span{font-size:18px;font-weight:600}
+.rp .rpl{margin:0 16px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card)}
+.rp .rpl>div{display:flex;align-items:center;justify-content:space-between;height:46px;padding:0 20px 0 22px;font-size:15px;cursor:pointer}
+.rp .rpl>div+div{border-top:1px solid var(--line)}
+.rp .rpl>div svg{color:var(--mute)}
+/* ---------- UPI ---------- */
+.sheet.upi{padding:0 0 40px;z-index:7}
+.upi .uph{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:12px;height:calc(64px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 10px}
+.upi .uph button{width:44px;height:44px;background:none;border:0;display:grid;place-items:center;color:var(--ink)}
+.upi .uph b{font-size:20px;font-weight:500}
+.upi .uqa{display:grid;grid-template-columns:repeat(4,1fr);padding:14px 6px 0}
+.upi .uqa button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:9px;font:inherit;color:var(--ink);padding:0 2px}
+.upi .uqa i{width:58px;height:58px;border-radius:18px;background:var(--soft);display:grid;place-items:center}
+.upi .uqa i svg{width:26px;height:26px}
+.upi .uqa span{font-size:14px;font-weight:500;line-height:1.2;text-align:center}
+.upi h3{font-size:19px;font-weight:500;padding:34px 16px 16px}
+.upi .urq{margin:0 16px;border:1px solid var(--line);border-radius:24px;background:var(--card);padding:26px 16px 24px;text-align:center}
+.upi .urq svg{width:170px;height:110px;display:block;margin:0 auto 24px}
+.upi .urq div{font-size:15px;font-weight:500}
+.upi .uor{display:flex;align-items:center;gap:15px;padding:0 16px;height:65px;cursor:pointer;position:relative}
+.upi .uor:not(:last-of-type)::after{content:"";position:absolute;left:67px;right:16px;bottom:0;border-bottom:1px solid var(--line)}
+.upi .uor i{width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:0 0 auto}
+.upi .uor i svg{width:19px;height:19px}
+.upi .uor span{font-size:15px;font-weight:500}
+.upi .usf{text-align:center;margin-top:34px}
+.upi .usf u{display:inline-block;font-size:16px;font-weight:500;text-decoration:none;border-bottom:1.5px dashed var(--ink);padding-bottom:1px;cursor:pointer}
+.upi .usf p{margin:24px 20px 0;color:var(--mute);font-size:13px;line-height:1.55}
 /* ---------- Settings (Groww-style) ---------- */
 .sheet.sg{padding:0;display:flex;flex-direction:column;z-index:9}
 .sg .sgh{display:flex;align-items:center;gap:14px;height:calc(64px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 10px;flex:0 0 auto}
@@ -556,7 +592,7 @@ html,body{overscroll-behavior-y:none}
 .sg .tgl.on::after{transform:translateX(20px)}
 .sg .prime{display:flex;align-items:center;gap:18px;margin:18px 16px 4px;padding:18px 20px;border:1px solid var(--line);border-radius:22px;cursor:pointer;background:none;width:calc(100% - 32px);text-align:left;font:inherit;color:var(--ink)}
 .sg .prime svg.dm{width:34px;height:34px;flex:0 0 auto}
-.sg .prime div{flex:1}.sg .prime b{display:block;font-size:16px;font-weight:600}.sg .prime small{display:block;margin-top:4px;color:var(--mute);font-size:14.5px}
+.sg .prime div{flex:1}.sg .prime b{display:block;font-size:15px;font-weight:600}.sg .prime small{display:block;margin-top:4px;color:var(--mute);font-size:14.5px}
 .sg .sgf{flex:0 0 auto;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:var(--bg)}
 .sg .lgo{width:100%;height:56px;border:1px solid var(--line);border-radius:16px;background:none;font:inherit;font-size:17px;font-weight:600;color:var(--ink)}
 </style>
@@ -1936,8 +1972,8 @@ function openProfile(){
  ${prow(PI.instant,ttl("Instant trade balance"),"Pledge",68)}
  ${prow(PI.usd,`<div class="pbal"><b>--</b></div><div class="psub">US Stocks balance</div>`,"Activate",68)}
  ${prow(PI.orders,ttl("Orders"),"",57.6,"goOrders()")}
- ${prow(PI.reports,ttl("Reports"),"",57.6)}
- ${prow(PI.upi,ttl("UPI"),"",57.6)}
+ ${prow(PI.reports,ttl("Reports"),"",57.6,"openReports()")}
+ ${prow(PI.upi,ttl("UPI"),"",57.6,"openUpi()")}
  ${prow(PI.acc,ttl("Account details"),"",57.6,"openAccount()")}
  ${prow(PI.bank,ttl("Banks &amp; AutoPay"),"",57.6)}
  ${prow(PI.heart,ttl("Refer &amp; Invite"),"",57.6)}
@@ -1953,6 +1989,55 @@ function openAccount(){
 function openDevSettings(){
  const el=document.createElement("div");el.className="sheet stg";
  el.innerHTML=`<button class="bk" onclick="this.parentNode.remove()">← Back</button><div class="nm2" style="margin-top:10px;font-size:17px">Settings</div>${apiBlock()}<button class="reset" onclick="resetAll(this)">Reset account</button>`;
+ document.body.appendChild(el)}
+
+/* ---------- Reports & Statements ---------- */
+const RPI={
+ pl:'<svg viewBox="0 0 52 52"><path d="M4 22l22-12 22 12-22 12z" fill="#8ae9cb"/><path d="M4 22v10l22 12V34z" fill="#04b488"/><path d="M26 34v10l22-12V22z" fill="#1fd6a0"/><path d="M14 20l12-6 12 6-12 6z" fill="#fff" opacity=".85"/><path d="M44 6v14l-6-3V6z" fill="#8ae9cb"/></svg>',
+ tax:'<svg viewBox="0 0 52 52"><path d="M7 12l16-5 6 5 16-3-6 33-28 4z" fill="#04b488"/><path d="M11 18l30-6-5 27-28 4z" fill="#4fe0b4"/><path d="M13 24l28-6-3 21-27 4z" fill="#a6f0d6"/><circle cx="26" cy="31" r="2.2" fill="#04b488"/></svg>',
+ hold:'<svg viewBox="0 0 52 52"><ellipse cx="22" cy="34" rx="17" ry="11" fill="#04b488"/><path d="M5 26v8c0 6 8 11 17 11s17-5 17-11v-8z" fill="#04b488"/><path d="M22 8l17 14-17 6-17-4z" fill="#4fe0b4"/><path d="M5 26c0-6 8-11 17-11v13z" fill="#8ae9cb"/><path d="M30 12l16-8v14l-9 4z" fill="#4fe0b4"/></svg>',
+ txn:'<svg viewBox="0 0 52 52"><path d="M14 6l26 4-4 38-24-2z" fill="#4fe0b4"/><path d="M12 6l-2 38 4 3 3-2 3 2 3-2 3 2 3-2 3 2 3-2V10z" fill="none"/><path d="M19 15l16 2M18 21l16 2M17 27l16 2M16 33l16 2" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/><path d="M10 10l4-4 2 38-4 4z" fill="#04b488"/></svg>',
+ help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4.1"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg>'
+};
+const RPD=[
+ ["Profit &amp; Loss",RPI.pl,["Stocks P&amp;L","F&amp;O P&amp;L","Dividend report"]],
+ ["Tax",RPI.tax,["Mutual Funds - ELSS statement","Mutual Funds - Capital gains","Stocks - Capital gains","US Stocks - Tax reports","F&amp;O - Tax report","Commodities - Tax report","GST invoice"]],
+ ["Holdings",RPI.hold,["Mutual Funds - Holdings statement","Stocks - Holdings statement","Demat report","CMR Copy"]],
+ ["Transactions",RPI.txn,["Mutual Funds - Order history","Stocks - Order history","Groww balance statement","Contract note"]]
+];
+function openReports(){
+ document.querySelector(".sheet.rp")?.remove();
+ const el=document.createElement("div");el.className="sheet rp";
+ const rc=chv.replace('width="15" height="15"','width="17" height="17"').replace('stroke-width="2.8"','stroke-width="2.2"');
+ el.innerHTML=`<div class="rph"><button onclick="document.querySelector('.sheet.rp').remove()" aria-label="Back">${IC_BACK}</button><b>Reports &amp; Statements</b><button class="hp" onclick="soon()" aria-label="Help">${RPI.help}</button></div>`+
+  RPD.map(g=>`<div class="rps">${g[1]}<span>${g[0]}</span></div><div class="rpl">${g[2].map(t=>`<div onclick="soon()"><span>${t}</span>${rc}</div>`).join("")}</div>`).join("");
+ document.body.appendChild(el)}
+
+/* ---------- UPI ---------- */
+const UPI_I={
+ lite:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 4l9 8-9 8z" stroke="#f08a3c"/><path d="M10 6l9 6-9 8z" stroke="#2fa36b"/></svg>',
+ qr:'<svg viewBox="0 0 24 24" fill="none" stroke="#04b488" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.5A1.5 1.5 0 0 1 4.5 4H8M16 4h3.5A1.5 1.5 0 0 1 21 5.5V8M21 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H4.5A1.5 1.5 0 0 1 3 18.5V16"/><rect x="7" y="7" width="4" height="4" rx=".6"/><rect x="13" y="7" width="4" height="4" rx=".6"/><rect x="7" y="13" width="4" height="4" rx=".6"/><path d="M13 13h1.5M16.5 13H17M13 16.5V17M15.5 15h1.5v2"/></svg>',
+ pay:'<svg viewBox="0 0 24 24" fill="none" stroke="#04b488" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20v-1.2A3.8 3.8 0 0 1 8.8 15h6.4a3.8 3.8 0 0 1 3.8 3.8V20z"/></svg>',
+ bal:'<svg viewBox="0 0 24 24" fill="none" stroke="#04b488" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 8V6.4A1.9 1.9 0 0 0 16.6 4.5H5.5A2 2 0 0 0 3.5 6.5v11a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2H5"/><rect x="14.5" y="11.6" width="6" height="4.2" rx="1.4"/><circle cx="17.5" cy="13.7" r=".5" fill="#04b488"/></svg>',
+ bank:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.2L12 4l8.5 5.2z"/><path d="M5.5 11v6M10 11v6M14 11v6M18.5 11v6M3.5 20h17"/></svg>',
+ self:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5v4.6h-4.6"/></svg>',
+ auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 10.5A7.5 7.5 0 0 0 6.6 6.2L5 8"/><path d="M5 3.8V8h4.2"/><path d="M4.5 13.5a7.5 7.5 0 0 0 12.9 4.3L19 16"/><path d="M19 20.2V16h-4.2"/></svg>',
+ hist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 12a8.2 8.2 0 1 0 2.5-5.9L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M12 7.8V12l3 1.9"/></svg>',
+ cog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ bino:'<svg viewBox="0 0 170 110" fill="none"><ellipse cx="82" cy="92" rx="38" ry="8" fill="#5a8a96"/><path d="M52 48l22-14 6 10-14 14z" fill="#b9d3de"/><rect x="40" y="42" width="30" height="40" rx="10" transform="rotate(-8 55 62)" fill="#5a8a96"/><rect x="58" y="62" width="48" height="26" rx="8" fill="#c8dde7"/><rect x="62" y="64" width="40" height="22" rx="7" fill="#e9f6fc"/><ellipse cx="104" cy="75" rx="9" ry="13" fill="#e9f6fc" stroke="#c8dde7" stroke-width="3"/><ellipse cx="104" cy="75" rx="6" ry="10" fill="#5a8a96"/><rect x="74" y="20" width="52" height="30" rx="9" fill="#c8dde7"/><rect x="78" y="22" width="44" height="26" rx="8" fill="#e9f6fc"/><ellipse cx="126" cy="35" rx="10" ry="15" fill="#e9f6fc" stroke="#c8dde7" stroke-width="3"/><ellipse cx="126" cy="35" rx="7" ry="11" fill="#5a8a96"/><path d="M50 50l30 6" stroke="#b9d3de" stroke-width="5" stroke-linecap="round"/><g stroke="#8fb7c4" stroke-width="1.2" stroke-linecap="round"><path d="M28 68v14M21 75h14M149 32v10M144 37h10"/><circle cx="34" cy="38" r="2.4"/><circle cx="142" cy="66" r="3"/></g></svg>'
+};
+function openUpi(){
+ document.querySelector(".sheet.upi")?.remove();
+ const el=document.createElement("div");el.className="sheet upi";
+ const q=(ic,t)=>`<button onclick="soon()"><i>${ic}</i><span>${t}</span></button>`;
+ const o=(ic,t)=>`<div class="uor" onclick="soon()"><i>${ic}</i><span>${t}</span></div>`;
+ el.innerHTML=`<div class="uph"><button onclick="document.querySelector('.sheet.upi').remove()" aria-label="Back">${IC_BACK}</button><b>UPI</b></div>
+ <div class="uqa">${q(UPI_I.lite,"Activate UPI Lite")}${q(UPI_I.qr,"Scan QR code")}${q(UPI_I.pay,"Pay anyone")}${q(UPI_I.bal,"Check balance")}</div>
+ <h3>UPI Requests</h3>
+ <div class="urq">${UPI_I.bino}<div>No pending IPO/UPI requests</div></div>
+ <h3>UPI Options</h3>
+ ${o(UPI_I.bank,"Bank transfer")}${o(UPI_I.self,"Self transfer")}${o(UPI_I.auto,"UPI autopay")}${o(UPI_I.hist,"My UPI transactions history")}${o(UPI_I.cog,"UPI settings")}
+ <div class="usf"><u onclick="soon()">How to use UPI safely?</u><p>Pay (Payments Services viz. TPAP, BBPS)<br>Groww Pay Services Private Limited Regulated by NPCI.</p></div>`;
  document.body.appendChild(el)}
 
 /* ---------- Settings (Groww-style) ---------- */
@@ -2212,7 +2297,7 @@ function closeGr(){
  setTimeout(()=>m.remove(),200)}
 function grFill(b){const ta=document.getElementById("grin");ta.value=b.querySelector("span").textContent;ta.dispatchEvent(new Event("input"));ta.focus()}
 function grSend(){const ta=document.getElementById("grin");if(!ta||!ta.value.trim())return}
-function resetAll(b){if(confirm("Reset cash and clear all holdings and orders?")){st={cash:START,hold:{},orders:[],fp:{},fc:[]};save();UD.pic=null;UD.nopic=true;saveU();refreshPics();document.querySelectorAll(".sheet.prof,.sheet.bal,.sheet.stg,.sheet.sg,.sheet.acc,.sheet.pd").forEach(x=>x.remove());render()}}
+function resetAll(b){if(confirm("Reset cash and clear all holdings and orders?")){st={cash:START,hold:{},orders:[],fp:{},fc:[]};save();UD.pic=null;UD.nopic=true;saveU();refreshPics();document.querySelectorAll(".sheet.prof,.sheet.bal,.sheet.stg,.sheet.sg,.sheet.acc,.sheet.pd,.sheet.rp,.sheet.upi").forEach(x=>x.remove());render()}}
 function toast2(t,sub){const e=document.createElement("div");e.className="toast t2";e.innerHTML='<i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i><div><b></b><span></span></div>';e.querySelector("b").textContent=t;e.querySelector("span").textContent=sub;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 
