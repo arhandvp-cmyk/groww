@@ -827,7 +827,7 @@ async function pollQuotes(){
    const j=await apiGet("/quote?s="+encodeURIComponent(part.map(ysym).join(",")),6000);return[map,j]}));
   const now=Date.now();
   res.forEach(([map,j])=>{for(const y in (j.q||{})){const id=map[y],q=j.q[y],o=P[id];if(!o||!(q.p>0))continue;
-   o.ltp=+q.p.toFixed(2);if(q.pc>0)o.open=+q.pc.toFixed(2);o.live=now;if(q.t>0&&o.k!="cm"){const k=o.k=="us"?"u":"n";if(q.t>MKT[k])MKT[k]=q.t}o.h.push(o.ltp);o.h.shift()}});
+   {const qt=q.t||0,qs=q.s||"y";const keep=o.qt&&(qt<o.qt||(qs!=="u"&&o.qs==="u"&&qt<o.qt+120)||(qt===o.qt&&qs===o.qs&&o.ltp>0&&!mktState(id).open));if(!keep){o.ltp=+q.p.toFixed(2);if(q.pc>0)o.open=+q.pc.toFixed(2);o.qt=qt;o.qs=qs}}o.live=now;if(q.t>0&&o.k!="cm"){const k=o.k=="us"?"u":"n";if(q.t>MKT[k])MKT[k]=q.t}o.h.push(o.ltp);o.h.shift()}});
   LIVE.ok=true;LIVE.fail=0;LIVE.next=0;LIVE.last=now;LIVE.ms=now-t0;
   refreshLive()
  }catch(e){LIVE.fail++;LIVE.next=Date.now()+Math.min(30000,1500*Math.pow(2,LIVE.fail));if(LIVE.fail>=3)LIVE.ok=false}
