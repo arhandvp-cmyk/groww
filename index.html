@@ -1270,7 +1270,10 @@ function pcQ(){if(!PC.fno||!OC.data||!PC.k)return null;const r=ocRows().find(x=>
 function pcBuy(){
  const t0=performance.now(),q=pcQ();if(!q||!(q.ltp>0))return toast("Price is not available yet. Try again in a moment.");
  const m=mktState(PC.id);if(!m.open)return toast(m.why);
- const n=PC.lots*(LOTS[PC.id]||1);if(q.ltp*n>st.cash)return openAddMoney();
+ const n=PC.lots*(LOTS[PC.id]||1),pos0=pcPos();
+ if(pos0&&pos0.q<0){const k0=fpKey({id:PC.id,exp:OC.data.exp,k:PC.k,call:PC.side=="call"});pos0.ltp=q.ltp;PC.keep=1;try{fpExit(k0,Math.min(n,-pos0.q))}finally{PC.keep=0}
+  toast2("Buy order executed","in "+Math.max(.01,(performance.now()-t0)/1e3).toFixed(2)+" seconds ⚡");OC.id=PC.id;return pcTick()}
+ if(q.ltp*n>st.cash)return openAddMoney();
  Object.assign(CT,{id:PC.id,exp:OC.data.exp,k:PC.k,call:PC.side=="call",last:{ltp:q.ltp,pc:q.pc},ik:q.ik||null});
  PC.dt=(performance.now()-t0)/1e3;PC.keep=1;try{fpBuy(q.ltp,n)}finally{PC.keep=0}
  OC.id=PC.id;pcTick()}
@@ -1328,13 +1331,13 @@ function pcPos(){if(!PC.fno||!OC.data||!PC.k)return null;return st.fp[fpKey({id:
 function pcSeOpen(){const p=pcPos();if(!p)return;PC.se={tg:p.tg||null,sl:p.sl||null};PC.x=-1;pcTick()}
 function pcSeX(){PC.se=null;pcTick()}
 function pcSeOk(){const p=pcPos(),e=PC.se;if(!p||!e||e.tg==null&&e.sl==null)return;
- if(e.tg!=null&&e.tg<=p.ltp)return toast("Target must be above the current price ₹"+num(p.ltp));
- if(e.sl!=null&&e.sl>=p.ltp)return toast("Stoploss must be below the current price ₹"+num(p.ltp));
+ const sh=p.q<0;if(e.tg!=null&&(sh?e.tg>=p.ltp:e.tg<=p.ltp))return toast("Target must be "+(sh?"below":"above")+" the current price ₹"+num(p.ltp));
+ if(e.sl!=null&&(sh?e.sl<=p.ltp:e.sl>=p.ltp))return toast("Stoploss must be "+(sh?"above":"below")+" the current price ₹"+num(p.ltp));
  if(e.tg!=null)p.tg=+e.tg.toFixed(2);if(e.sl!=null)p.sl=+e.sl.toFixed(2);save();PC.se=null;
- toast2("SL/TGT order placed",fpName(p)+" · "+p.q+" / "+p.q+" qty placed.");pcTick()}
+ toast2("SL/TGT order placed",fpName(p)+" · "+Math.abs(p.q)+" / "+Math.abs(p.q)+" qty placed.");pcTick()}
 function pcSeDrag(cv,e,k){const m=cv._m,p=pcPos();if(!m||!p)return;const b=cv.getBoundingClientRect();
  let v=m.mn+(1-(e.clientY-b.top-m.pT)/m.ph)*(m.mx-m.mn);const l=p.ltp,t=Math.max(.05,l*.002);
- v=k=="tg"?Math.max(l+t,v):Math.min(l-t,Math.max(.05,v));PC.se[k]=+v.toFixed(2);pcTick()}
+ v=(k=="tg")==(p.q>0)?Math.max(l+t,v):Math.min(l-t,Math.max(.05,v));PC.se[k]=+v.toFixed(2);pcTick()}
 function pcOvHit(cv,e,drag){const h=cv._h;if(!h)return null;const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
  return h.find(r=>(drag?r.k!="btn":r.k=="btn")&&x>=r.x-6&&x<=r.x+r.w+6&&y>=r.y-8&&y<=r.y+r.h+8)||null}
 function pcOv(g,cv,Y,pR,W,p){
@@ -1345,11 +1348,11 @@ function pcOv(g,cv,Y,pR,W,p){
  const pill=(y,segs,k,dash)=>{g.font="500 11.5px Roboto,system-ui,sans-serif";g.textAlign="left";const w=segs.reduce((a,z)=>a+g.measureText(z[0]).width,0)+18,h=24,x=8;
   g.fillStyle=bg;g.strokeStyle=dash?col.mute:col.ink;g.lineWidth=1;g.setLineDash(dash?[3,3]:[]);g.beginPath();g.roundRect?g.roundRect(x,y-h/2,w,h,8):g.rect(x,y-h/2,w,h);g.fill();g.stroke();g.setLineDash([]);
   let cx=x+9;for(const[t,c]of segs){g.fillStyle=c;g.fillText(t,cx,y);cx+=g.measureText(t).width}hit.push({k,x,y:y-h/2,w,h});return w};
- const ay=cl(Y(p.avg)),gn=fpPnl(p),pt=[["+"+p.q+" ",blue],[(gn<0?"-":"+")+"₹"+num(Math.abs(gn)),gn<0?col.dn:col.up]];
+ const ay=cl(Y(p.avg)),gn=fpPnl(p),sq=(p.q>0?"+":"-")+Math.abs(p.q),pt=[[sq+" ",blue],[(gn<0?"-":"+")+"₹"+num(Math.abs(gn)),gn<0?col.dn:col.up]];
  g.save();g.textBaseline="middle";
  const zone=(y,c)=>{g.fillStyle=rgba(c,.16);g.fillRect(0,Math.min(ay,y),pR,Math.abs(y-ay))};
  const lvl=(k,v)=>{const c=k=="tg"?col.up:col.dn,y=cl(Y(v));if(se)zone(y,c);ln(y,c);tag(y,pf(v),se?c:bg,se?"#fff":c,se?null:c);
-  const lab=se?[["⠿ ",col.mute],[k=="tg"?"Set TGT":"SL",c],[" +"+p.q,blue]]:[[k=="tg"?"TGT":"SL",c],[" +"+p.q,blue]];pill(y,lab,k,0)};
+  const lab=se?[["⠿ ",col.mute],[k=="tg"?"Set TGT":"SL",c],[" "+sq,blue]]:[[k=="tg"?"TGT":"SL",c],[" "+sq,blue]];pill(y,lab,k,0)};
  ln(ay,col.ink);tag(ay,pf(p.avg),"#111","#fff");
  if(se){for(const k of["tg","sl"]){if(se[k]!=null)lvl(k,se[k]);else pill(cl(ay+(k=="tg"?-70:70)),[["⠿ ",col.mute],["Drag to set "+(k=="tg"?"TGT":"SL"),col.ink]],k,1)}
   pill(ay,pt,"x",0);hit.pop()}
@@ -1358,7 +1361,15 @@ function pcOv(g,cv,Y,pR,W,p){
   const w=(()=>{g.font="500 11.5px Roboto,system-ui,sans-serif";return pt.reduce((a,z)=>a+g.measureText(z[0]).width,0)+18})();
   g.save();g.translate(x0,0);pill(ay,pt,"btn",0);g.restore();hit.length=0;hit.push({k:"btn",x:0,y:ay-12,w:x0+w+8,h:24})}
  cv._h=hit;g.restore()}
-function pcSell(){if(!PC.fno||!OC.data||!PC.k)return;const k=fpKey({id:PC.id,exp:OC.data.exp,k:PC.k,call:PC.side=="call"}),p=st.fp[k];if(!p)return toast("No open position in this contract");const n=Math.min(PC.lots*(LOTS[PC.id]||1),p.q);PC.keep=1;try{fpExit(k,n)}finally{PC.keep=0}OC.id=PC.id;pcTick()}
+function pcSell(){
+ if(!PC.fno||!OC.data||!PC.k)return;const t0=performance.now(),q=pcQ(),m=mktState(PC.id);if(!m.open)return toast(m.why);
+ const c={id:PC.id,exp:OC.data.exp,k:PC.k,call:PC.side=="call"},k=fpKey(c),p=st.fp[k],n=PC.lots*(LOTS[PC.id]||1),el=()=>Math.max(.01,(performance.now()-t0)/1e3).toFixed(2);
+ if(p&&p.q>0){if(q&&q.ltp>0)p.ltp=q.ltp;PC.keep=1;try{fpExit(k,Math.min(n,p.q))}finally{PC.keep=0}toast2("Sell order executed","in "+el()+" seconds ⚡");OC.id=PC.id;return pcTick()}
+ if(!q||!(q.ltp>0))return toast("Price is not available yet. Try again in a moment.");
+ if(q.ltp*n>st.cash)return openAddMoney();
+ const ik=(q.ik)||(p&&p.ik)||"";
+ if(p){const a=Math.abs(p.q);p.avg=(p.avg*a+q.ltp*n)/(a+n);p.q-=n;p.ltp=q.ltp;if(ik)p.ik=ik}else st.fp[k]=Object.assign({},c,{q:-n,avg:q.ltp,ltp:q.ltp,sl:0,tg:0,ik});
+ st.cash-=q.ltp*n;save();toast2("Sell order executed","in "+el()+" seconds ⚡");S.page="fno";S.sub.fno="Positions";S.fx=null;render();OC.id=PC.id;pcTick()}
 function pcTick(){
  const el=document.querySelector(".sheet.pc");if(!el){clearInterval(PC.t);return}
  const id=PC.id,o=P[id];
@@ -1378,7 +1389,7 @@ function pcTick(){
  
  let ov="",bt="";
  if(PC.fno&&OC.data&&PC.k){
-  const ex=OC.data.exp,lot=LOTS[id]||1,n=PC.lots*lot,qq=pcQ(),req=qq?Math.round(qq.ltp*n):0,low=!!qq&&qq.ltp*n>st.cash,
+  const ex=OC.data.exp,lot=LOTS[id]||1,n=PC.lots*lot,qq=pcQ(),req=qq?Math.round(qq.ltp*n):0,low=!!qq&&qq.ltp*n>st.cash&&!(pcPos()&&pcPos().q<0),
   bal=st.cash.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
   ov=PC.split?"":PC.sc?`<div class="seg">${[["call","Call"],["idx",o.k=="ix"?"Index":"Stock"],["put","Put"]].map(([v,t])=>`<button class="${PC.view==v?"on":""}" onclick="pcView('${v}')">${t}</button>`).join("")}</div>`
    :`<small>${fexp(ex)} • ${fk(PC.k)}</small><div class="r"><button class="pcl" onclick="pcOpen(1)">Call</button><button class="pu" onclick="pcOpen(0)">Put</button></div>`;
@@ -1387,10 +1398,10 @@ function pcTick(){
   const pos=pcPos(),pg=pos?fpPnl(pos):0,se=PC.se;
   if(PC.sc&&qq&&se)bt+='<div class="pbn"><div class="pbg"><button class="cn" onclick="pcSeX()">Cancel</button><button class="cf"'+(se.tg==null&&se.sl==null?' disabled':'')+' onclick="pcSeOk()">Confirm</button></div></div>';
   else if(PC.sc&&qq)bt+='<div class="pbn"><div class="pbc" onclick="pcChain()">'+id+' '+fexp(ex)+' '+fk(PC.k)+' '+(PC.side=="put"?"Put":"Call")+IC_DN+'</div><div class="pbm">'+(pos?'Avg '+pf(pos.avg)+' · ':'')+'Mkt '+pf(qq.ltp)+'</div>'
-   +(pos?'<div class="pbp '+cls(pg)+'">'+inr(pg)+'<small>+'+pos.q+(pos.sl||pos.tg?' · SL/TGT':'')+'</small></div>':'')
+   +(pos?'<div class="pbp '+cls(pg)+'">'+inr(pg)+'<small>'+(pos.q>0?'+':'')+pos.q+(pos.sl||pos.tg?' · SL/TGT':'')+'</small></div>':'')
    +'<div class="pbr"><span>Balance : ₹'+inr0(st.cash)+'</span><span><u>To buy</u> ₹'+inr0(req)+' <button class="rf" onclick="pcTick()" aria-label="Refresh">'+RF+'</button></span></div>'
    +'<div class="pbg"><button class="gb'+(low?' off" disabled':'"')+' onclick="pcBuy()">Buy</button><div class="stp"><button onclick="pcQty(-1)" aria-label="Decrease">'+IC_MIN+'</button><b>'+n+'</b><button onclick="pcQty(1)" aria-label="Increase">'+IC_PLS+'</button></div>'
-   +(low&&!pos?'<button class="am2" onclick="openAddMoney()">Add money</button>':'<button class="sl"'+(pos?'':' disabled')+' onclick="pcSell()">Exit</button>')+'</div></div>';
+   +(low&&!pos?'<button class="am2" onclick="openAddMoney()">Add money</button>':'<button class="sl" onclick="pcSell()">Sell</button>')+'</div></div>';
   bt+=`<div class="pbb"><div>F&amp;O <b>₹${bal}</b></div><div class="pbs">${PC.sc?"":`<button class="chn" onclick="openChain(PC.id)">${IC.link.replace('width="16" height="16"','width="22" height="22"')}Chain</button>`}<button class="scp" onclick="pcScalp()">Scalper<i class="pcg ${PC.sc?"on":""}"></i></button></div></div>`}
  el.classList.toggle("sc",!!PC.sc);const qv="";const qb=el.querySelector("#qsb");if(qb._h!==qv){qb.innerHTML=qv;qb._h=qv}
  const oc=el.querySelector("#pcc");if(oc._h!==ov){oc.innerHTML=ov;oc._h=ov}
@@ -1667,20 +1678,20 @@ function fpBuy(px,n){const c={id:CT.id,exp:CT.exp,k:CT.k,call:CT.call},k=fpKey(c
  if(p){p.avg=(p.avg*p.q+px*n)/(p.q+n);p.q+=n;p.ltp=px;if(ik)p.ik=ik}else st.fp[k]=Object.assign({},c,{q:n,avg:px,ltp:px,sl:0,tg:0,ik});
  st.cash-=px*n;save();closeChain();if(PC.keep)toast2("Buy order executed","in "+Math.max(.01,PC.dt||0).toFixed(2)+" seconds ⚡");else toast("Bought "+n+" "+ctName(CT));if(!PC.keep)closePro();S.page="fno";S.sub.fno="Positions";S.fx=null;scrollTo(0,0);render()}
 function fpExit(k,n,why){const p=st.fp[k];if(!p)return;if(!why){const m=mktState(p.id);if(!m.open)return toast(m.why)}
- n=Math.min(n||p.q,p.q);st.cash+=p.ltp*n;{const T=new Date().toDateString(),i=st.fc.findIndex(z=>z.kk==k&&new Date(z.d).toDateString()==T),o=i>=0?st.fc.splice(i,1)[0]:null;st.fc.push({kk:k,n:fpName(p),id:p.id,exp:p.exp,k:p.k,call:p.call,ik:p.ik,q:(o?o.q:0)+n,avg:p.avg,x:p.ltp,ltp:p.ltp,pnl:(o?o.pnl:0)+(p.ltp-p.avg)*n,why:why=="SL"?"Stoploss":why||"Manual",d:Date.now()});if(st.fc.length>200)st.fc.shift()}
- p.q-=n;if(p.q<=0){delete st.fp[k];S.fx=null;S.fw=null}save();if(why)toast((why=="SL"?"Stoploss":"Target")+" triggered: "+fpName(p));render()}
+ const sg=p.q<0?-1:1,a0=Math.abs(p.q);n=Math.min(n||a0,a0);st.cash+=sg>0?p.ltp*n:(2*p.avg-p.ltp)*n;{const T=new Date().toDateString(),i=st.fc.findIndex(z=>z.kk==k&&new Date(z.d).toDateString()==T),o=i>=0?st.fc.splice(i,1)[0]:null;st.fc.push({kk:k,n:fpName(p),id:p.id,exp:p.exp,k:p.k,call:p.call,ik:p.ik,q:(o?o.q:0)+n,avg:p.avg,x:p.ltp,ltp:p.ltp,pnl:(o?o.pnl:0)+(p.ltp-p.avg)*n*sg,why:why=="SL"?"Stoploss":why||"Manual",d:Date.now()});if(st.fc.length>200)st.fc.shift()}
+ p.q-=sg*n;if(!p.q){delete st.fp[k];S.fx=null;S.fw=null}save();if(why)toast((why=="SL"?"Stoploss":"Target")+" triggered: "+fpName(p));render()}
 function fpSl(k){const p=st.fp[k];if(!p)return;const s=parseFloat(document.getElementById("fsl").value)||0,t=parseFloat(document.getElementById("ftg").value)||0;
- if(s&&s>=p.ltp)return toast("Stoploss must be below the current price ₹"+num(p.ltp));if(t&&t<=p.ltp)return toast("Target must be above the current price ₹"+num(p.ltp));
+ const sh=p.q<0;if(s&&(sh?s<=p.ltp:s>=p.ltp))return toast("Stoploss must be "+(sh?"above":"below")+" the current price ₹"+num(p.ltp));if(t&&(sh?t>=p.ltp:t<=p.ltp))return toast("Target must be "+(sh?"below":"above")+" the current price ₹"+num(p.ltp));
  p.sl=s;p.tg=t;save();toast(s||t?"SL/TGT saved":"SL/TGT removed");render()}
-function fpQ(k,d){const p=st.fp[k],l=LOTS[p.id]||1;FQ[k]=Math.max(l,Math.min(p.q,(FQ[k]||p.q)+d*l));render()}
-function fpBuyMore(k){const p=st.fp[k];if(!p)return;Object.assign(CT,{id:p.id,exp:p.exp,k:p.k,call:p.call,ik:p.ik,last:{ltp:p.ltp,pc:0}});openOrder()}
+function fpQ(k,d){const p=st.fp[k],l=LOTS[p.id]||1,a=Math.abs(p.q);FQ[k]=Math.max(l,Math.min(a,(FQ[k]||a)+d*l));render()}
+function fpBuyMore(k){const p=st.fp[k];if(!p)return;if(p.q<0)return toast("Short position: use Buy on the chart to cover it");Object.assign(CT,{id:p.id,exp:p.exp,k:p.k,call:p.call,ik:p.ik,last:{ltp:p.ltp,pc:0}});openOrder()}
 function fpUnder(id){closeContract();if(sel!==id)openStock(id);openFull()}
-function fpCard(k,p){const g=fpPnl(p),x=S.fx==k,l=LOTS[p.id]||1,q=Math.min(FQ[k]||p.q,p.q);
- return `<div class="fpw${S.fw==k?" sw":""}" data-k="${k}"><button class="fpxb" onclick="fpExit('${k}',0)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg><span>Exit</span></button><div class="fpc"><div onclick="fpTap('${k}')"><div class="fpr"><span>Delivery · ${p.id=="SENSEX"?"BSE":"NSE"}</span><b class="fch">+${p.q} ‹</b></div><div class="fpr"><span class="n">${fpName(p)}</span><b class="${cls(g)}" data-fpp="${k}">${inr(g)}</b></div><div class="fpr"><span>Avg ₹${num(p.avg)}</span><span data-fpm="${k}">Mkt ₹${num(p.ltp)}</span></div></div>`
+function fpCard(k,p){const g=fpPnl(p),x=S.fx==k,l=LOTS[p.id]||1,q=Math.min(FQ[k]||Math.abs(p.q),Math.abs(p.q));
+ return `<div class="fpw${S.fw==k?" sw":""}" data-k="${k}"><button class="fpxb" onclick="fpExit('${k}',0)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg><span>Exit</span></button><div class="fpc"><div onclick="fpTap('${k}')"><div class="fpr"><span>Delivery · ${p.id=="SENSEX"?"BSE":"NSE"}</span><b class="fch">${p.q>0?"+":""}${p.q} ‹</b></div><div class="fpr"><span class="n">${fpName(p)}</span><b class="${cls(g)}" data-fpp="${k}">${inr(g)}</b></div><div class="fpr"><span>Avg ₹${num(p.avg)}</span><span data-fpm="${k}">Mkt ₹${num(p.ltp)}</span></div></div>`
  +(p.sl||p.tg?`<div class="fpl">SL ₹${p.sl?num(p.sl):"--"} / TGT ₹${p.tg?num(p.tg):"--"}</div>`:"")
  +(x?`<div class="fpe"><input id="fsl" inputmode="decimal" placeholder="Stoploss ₹" value="${p.sl||""}"><input id="ftg" inputmode="decimal" placeholder="Target ₹" value="${p.tg||""}"><button onclick="fpSl('${k}')">${p.sl||p.tg?"Update":"Add SL/TGT"}</button></div><button class="csr" onclick="fpUnder('${p.id}')">${IC_CNDL}<span>${p.id} Chart</span></button><button class="csr" onclick="openChain('${p.id}')">${IC_CNDL}<span>Option Chain</span></button><div class="fpb"><button class="by" onclick="fpBuyMore('${k}')">Buy</button><div class="fpq"><button onclick="fpQ('${k}',-1)">−</button><b>${q}</b><button onclick="fpQ('${k}',1)">+</button></div><button class="ex" onclick="fpExit('${k}',${q})">Exit</button></div>`:"")+`</div></div>`}
 const fpClosed=x=>`<div class="fpc fcl" data-cd="${x.d}" style="margin-top:12px"><div class="fpr"><span>Delivery · ${x.id=="SENSEX"?"BSE":"NSE"}</span><b class="fcb">Closed</b></div><div class="fpr"><span class="n">${x.n}</span><b class="${cls(x.pnl)}">${inr(x.pnl)}</b></div><div class="fpr"><span>Avg ₹0.00</span><span data-fpc="${x.kk}">Mkt ₹${num(x.ltp||x.x)}</span></div><div class="fpz"><span class="fpt">${x.id?`<button onclick="fpUnder('${x.id}')">${IS('<rect x="3" y="7" width="5" height="10" rx="1.4"/><path d="M5.5 3.5V7M5.5 17v3.5"/><rect x="14.5" y="9" width="5" height="7" rx="1.4"/><path d="M17 5.5V9M17 16v3.5"/>',1.8,20)}</button><button onclick="openChain('${x.id}')">${IS('<rect x="3.5" y="11.5" width="11" height="7" rx="3.5" transform="rotate(-45 9 15)"/><rect x="9.5" y="5.5" width="11" height="7" rx="3.5" transform="rotate(-45 15 9)"/>',1.8,20)}</button>`:""}</span><b class="chip2" onclick="fpRebuy('${x.kk}')">+${x.q}</b></div></div>`;
-function fpCheck(){for(const [k,p] of Object.entries(st.fp)){if(!mktState(p.id).open)continue;if(p.tg&&p.ltp>=p.tg)fpExit(k,p.q,"Target");else if(p.sl&&p.ltp<=p.sl)fpExit(k,p.q,"SL")}}
+function fpCheck(){for(const [k,p] of Object.entries(st.fp)){if(!mktState(p.id).open)continue;{const sg=p.q<0?-1:1,a=Math.abs(p.q);if(p.tg&&(sg>0?p.ltp>=p.tg:p.ltp<=p.tg))fpExit(k,a,"Target");else if(p.sl&&(sg>0?p.ltp<=p.sl:p.ltp>=p.sl))fpExit(k,a,"SL")}}}
 function fpTap(k){if(S.fw==k)S.fw=null;else S.fx=S.fx==k?null:k;render()}
 function fpRebuy(k){const z=st.fc.find(a=>a.kk==k);if(!z)return;Object.assign(CT,{id:z.id,exp:z.exp,k:z.k,call:z.call,ik:z.ik,last:{ltp:z.ltp||z.x,pc:0}});openOrder()}
 (()=>{let sx=0,sy=0,w=null;document.addEventListener("touchstart",e=>{const t=e.touches[0];w=e.target.closest&&e.target.closest(".fpw");sx=t.clientX;sy=t.clientY},{passive:true});
@@ -1689,15 +1700,15 @@ function fpRebuy(k){const z=st.fc.find(a=>a.kk==k);if(!z)return;Object.assign(CT
 const IC_TRASH='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>';
 function fpMenu(el){
  const k=el.dataset.k,d=el.dataset.cd;
- if(k){const p=st.fp[k];if(!p)return;const rf=+(p.avg*p.q).toFixed(2);
+ if(k){const p=st.fp[k];if(!p)return;const rf=+(p.avg*Math.abs(p.q)).toFixed(2);
   dlg(`<div class="dt2">${fpName(p)}</div><button class="dr rm" onclick="fpDel('${k}')">${IC_TRASH}<span>Delete position</span></button><button class="dr rm" onclick="fpDel('${k}',1)">${IC_TRASH}<span>Delete &amp; refund ${fmt(rf)}</span></button><div style="font-size:11.5px;color:var(--mute);margin-top:8px">Plain delete leaves your cash balance unchanged.</div>`)}
  else{const z=st.fc.find(a=>String(a.d)==d);if(!z)return;
   dlg(`<div class="dt2">${z.n}</div><button class="dr rm" onclick="fpDelC('${d}')">${IC_TRASH}<span>Delete position</span></button><div style="font-size:11.5px;color:var(--mute);margin-top:8px">Removes it from today's positions and Total P&amp;L. Cash balance stays unchanged.</div>`)}}
 function fpDel(k,refund){
  const p=st.fp[k];if(!p)return closeDlg();
- if(refund)st.cash=+(st.cash+p.avg*p.q).toFixed(2);
+ if(refund)st.cash=+(st.cash+p.avg*Math.abs(p.q)).toFixed(2);
  delete st.fp[k];delete FQ[k];if(S.fx==k)S.fx=null;if(S.fw==k)S.fw=null;
- save();closeDlg();toast(refund?"Position deleted & "+fmt(p.avg*p.q)+" refunded":"Position deleted");
+ save();closeDlg();toast(refund?"Position deleted & "+fmt(p.avg*Math.abs(p.q))+" refunded":"Position deleted");
  if(typeof ordUpd=="function")ordUpd();render()}
 function fpDelC(d){
  const i=st.fc.findIndex(a=>String(a.d)==d);closeDlg();if(i<0)return;
