@@ -500,6 +500,14 @@ html,body{overscroll-behavior-y:none}
 .tkcw{position:relative;flex:1;min-height:0;margin-top:8px}.tkcw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .sheet.tkc .csb{margin:0;padding:12px 14.5px calc(16px + env(safe-area-inset-bottom))}
 
+/* compact option chain sheet (opened from contract arrow) */
+.pcsh{position:fixed;inset:0;z-index:12}.pcsd{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.pcss{position:absolute;left:0;right:0;bottom:0;height:61vh;background:var(--card);border-radius:22px 22px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);overflow:hidden}
+.pcss .och{grid-template-columns:31% 38% 31%;border-bottom:0;height:62px;flex:none}.pcss .och>*+*,.pcss .ocr>*+*{border-left:0}
+.pcsl{flex:1;overflow:auto;position:relative}.pcsl .oca.sel{background:var(--soft)}
+/* chart header: only the change is green/red */
+.pch{color:var(--ink)}.pch .pct{display:flex;align-items:baseline;gap:6px}.pch .pct i{font-style:normal;font-weight:400;color:var(--mute);font-size:12px}
+.pch .pcp{color:var(--ink);font-weight:400}.pch .pcp .up{color:var(--up)}.pch .pcp .dn{color:var(--dn)}
 /* chart trading: SL/TGT drag, P&L, exit */
 .sheet.pc .pbn{position:relative}
 .pbp{position:absolute;right:15px;top:14px;text-align:right;font-weight:600;font-size:13.5px}.pbp small{display:block;color:var(--blue);font-weight:500;font-size:12px;margin-top:2px}
@@ -1209,6 +1217,9 @@ async function ctPoll(){
  catch(e){}finally{TC.b=0}}
 
 /* ---------- Pro chart (full screen, F&O style) ---------- */
+/* latest live tick per contract (single source of truth for chart price, P&L, SL/TGT) */
+const LV={};const lvFresh=ik=>{const l=ik&&LV[ik];return l&&Date.now()-l.t<10000?l:null};
+function liveSync(){for(const p of Object.values(st.fp)){const l=lvFresh(p.ik);if(l)p.ltp=l.p}}
 const PC={n:70,off:0,tf:"5m",sc:0,side:"call",view:"idx",k:0,lots:1,x:-1,tfm:0,keep:0,ptr:new Map()};
 try{PC.sc=+localStorage.getItem("abhyas_scalper")||0}catch(e){}
 const TFR={"30s":"","1m":"M1","2m":"M2","3m":"M1","5m":"M5","10m":"M5","15m":"1W","30m":"M30","1h":"1M","1D":"6M","1W":"5Y"};
@@ -1223,8 +1234,8 @@ function openFull(){
  el.innerHTML=`<div class="pt"><button onclick="closePro()" aria-label="Close">${GRI.x}</button><button onclick="soon()" aria-label="Search">${IC_SRCH}</button><button class="tf" id="pctf" data-bar="tf" onclick="pcBar('tf')">${PC.tf}</button><button data-bar="draw" onclick="pcBar('draw')" aria-label="Draw">${IC_BRUSH}</button><button data-bar="ind" onclick="pcBar('ind')" aria-label="Indicators">${IC_FX}</button><button data-split onclick="pcSplit()" aria-label="Split chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path class="sh-t" d="M4 12V8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4z" fill="currentColor" stroke="none"/><path class="sh-b" d="M4 12v4a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-4z" fill="currentColor" stroke="none"/><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M4 12h16"/></svg></button><button onclick="soon()" aria-label="GR-1">${IC_SWIRL}</button><button onclick="soon()" aria-label="Settings">${IC_SET}</button></div><div id="pcr"></div>
  <div class="pcw"><canvas id="cvP"></canvas><div class="pch" id="pch"></div><div class="pld" id="pld">Loading chart…</div><div class="pcc" id="pcc"></div><div class="qsb" id="qsb"></div><button class="pjmp" onclick="PC.off=0;drawPro()" aria-label="Latest">${IC_UP.replace('M5 15l7-7 7 7','M7 17L17 7M8 7h9v9')}</button></div><div class="pcw pco"><canvas id="cvO"></canvas><div class="pch" id="pch2"></div></div><div id="pbt"></div>`;
  document.body.appendChild(el);wirePro(el.querySelector("#cvP"));wirePro(el.querySelector("#cvO"));
- clearInterval(PC.t);PC.t=setInterval(pcTick,1200);loadChart();pcTick()}
-function closePro(){if(PC.fromCt!==undefined){sel=PC.fromCt;delete PC.fromCt}clearInterval(PC.t);document.querySelector(".sheet.pc")?.remove();CH.range="1D";CH.key="";CH.data=null;if(sel&&document.querySelector(".sheet.dt"))loadChart()}
+ clearInterval(PC.t);PC.t=setInterval(pcTick,1200);loadChart();pcTick();if(PC.sc&&PC.fno&&!PC.split)pcSplit()}
+function closePro(){document.querySelector(".pcsh")?.remove();if(PC.fromCt!==undefined){sel=PC.fromCt;delete PC.fromCt}clearInterval(PC.t);document.querySelector(".sheet.pc")?.remove();CH.range="1D";CH.key="";CH.data=null;if(sel&&document.querySelector(".sheet.dt"))loadChart()}
 function closeFull(){closePro()}
 function pcBar(b){PC.bar=PC.bar==b?null:b;PC.p1=null;if(PC.bar!="draw")PC.tool=null;pcRow()}
 function pcRow(){const e=document.getElementById("pcr");if(!e)return;
@@ -1251,7 +1262,7 @@ function pcAgg(d){const k={"3m":180,"10m":600}[PC.tf];if(!d||!k)return d;const o
  d.t.forEach((t,i)=>{const b=Math.floor(t/k)*k,n=o.t.length-1;if(o.t[n]!==b){o.t.push(b);o.o.push(d.o[i]);o.h.push(d.h[i]);o.l.push(d.l[i]);o.c.push(d.c[i]);o.v.push(d.v?.[i]||0)}else{o.h[n]=Math.max(o.h[n],d.h[i]);o.l[n]=Math.min(o.l[n],d.l[i]);o.c[n]=d.c[i];o.v[n]+=d.v?.[i]||0}});return o}
 function pcTf(t){if(!TFR[t])return toast("30s data is not available from the data source");PC.tf=t;PC.off=0;PC.x=-1;CH.range=TFR[t];CH.key="";CH.data=null;document.getElementById("pctf").textContent=t;loadChart();pcRow()}
 function pcType(){CH.type=CH.type=="line"?"candle":"line";drawPro()}
-function pcScalp(){PC.sc=PC.sc?0:1;try{localStorage.setItem("abhyas_scalper",PC.sc)}catch(e){}if(!PC.sc)PC.view="idx";PC.x=-1;pcTick()}
+function pcScalp(){PC.sc=PC.sc?0:1;try{localStorage.setItem("abhyas_scalper",PC.sc)}catch(e){}if(!PC.sc)PC.view="idx";PC.x=-1;PC.se=null;if(PC.fno&&!!PC.split!==!!PC.sc)pcSplit();else pcTick()}
 function pcView(v){PC.view=v;if(v!="idx")PC.side=v;PC.x=-1;pcTick()}
 function pcQty(d){PC.lots=Math.max(1,PC.lots+d);pcTick()}
 function pcOpen(call){if(!OC.data)return;openContract(PC.id,OC.data.exp,PC.k,call)}
@@ -1273,8 +1284,8 @@ async function pcHist(){
 async function pcPoll(){
  const q=pcQ();if(PC.pb||!q||!q.ik||!apiBase()||document.hidden||!mktState(PC.id).open)return;PC.pb=1;
  try{const j=await apiGet("/oltp?k="+encodeURIComponent(q.ik),3000),t=j&&j.q&&j.q[q.ik];
-  if(t&&t.p>0){q.ltp=t.p;if(t.cp>0)q.pc=(t.p/t.cp-1)*100;tkPush(pcOk(),t.p)}}catch(e){}finally{PC.pb=0}}
-function pcFeed(){if(!PC.fno||!OC.data||!PC.k)return;const q=pcQ();if(q&&q.ltp>0&&(q.ik||OC.data.src!="sim"))tkPush(pcOk(),q.ltp);pcHist();pcPoll()}
+  if(t&&t.p>0){LV[q.ik]={p:t.p,t:Date.now()};q.ltp=t.p;if(t.cp>0)q.pc=(t.p/t.cp-1)*100;tkPush(pcOk(),t.p)}}catch(e){}finally{PC.pb=0}}
+function pcFeed(){if(!PC.fno||!OC.data||!PC.k)return;const q=pcQ();if(q){const l=lvFresh(q.ik);if(l)q.ltp=l.p}if(q&&q.ltp>0&&(q.ik||OC.data.src!="sim"))tkPush(pcOk(),q.ltp);pcHist();pcPoll()}
 function pcOptReal(){
  const h=PH[pcOk()];if(!h||!h.d)return null;const H=h.d,k=({"1m":1,"2m":2,"3m":3,"5m":5,"10m":10,"15m":15,"30m":30,"1h":60}[PC.tf]||60)*60,b=tkBuf(pcOk()),o={t:[],o:[],h:[],l:[],c:[],v:[]};
  const push=(t,op,hi,lo,cl,v)=>{const m=Math.floor(t/k)*k,n=o.t.length-1;
@@ -1292,6 +1303,27 @@ function pcSeries(view=PC.view){
  b=q&&q.ltp>0?q.ltp/Math.max(.01,f(P[PC.id].ltp,Date.now()/1000)):1,o=[],h=[],l=[],c=[];
  for(let i=0;i<d.c.length;i++){const t=d.t[i],a=b*f(d.o[i],t),z=b*f(d.c[i],t),x=b*f(call?d.h[i]:d.l[i],t),y=b*f(call?d.l[i]:d.h[i],t);o.push(a);c.push(z);h.push(Math.max(a,z,x,y));l.push(Math.min(a,z,x,y))}
  return{t:d.t,o,h,l,c,opt:1}}
+function pcChain(){
+ if(!PC.fno||!OC.data)return toast("Option chain is not available for this symbol");
+ if(document.querySelector(".pcsh"))return;
+ const m=document.createElement("div");m.className="pcsh";
+ m.innerHTML='<div class="pcsd" onclick="pcChainX()"></div><div class="pcss"><div class="och"><div>Call price</div><div></div><div>Put price</div></div><div class="pcsl" id="pcsl"></div></div>';
+ document.body.appendChild(m);pcChainDraw(1)}
+function pcChainX(){document.querySelector(".pcsh")?.remove()}
+function pcChainDraw(first){
+ const el=document.querySelector(".pcsh"),box=el&&el.querySelector("#pcsl");if(!box||!OC.data)return;
+ const id=PC.id,o=P[id],all=ocRows(),spot=o.ltp;let ai=0,bd=1e18;all.forEach((r,i)=>{const x=Math.abs(r.k-spot);if(x<bd){bd=x;ai=i}});
+ const vis=all.slice(Math.max(0,ai-12),Math.min(all.length,ai+13)),mx=Math.max(1,...all.map(r=>Math.max(r.c.oi,r.p.oi)));
+ const px=x=>x>0?fmt(x):"--",w=v=>Math.min(40,(v||0)/mx*40).toFixed(1),
+  pcs=x=>{const v=x||0;return `<small class="${v>=0?"up":"dn"}">${v>=0?"":"-"}${Math.abs(v).toFixed(2)}%</small>`};
+ let h="",placed=false;
+ vis.forEach(r=>{if(!placed&&r.k>spot){placed=true;h+=`<div class="ocspot"><span>${money(id)} &nbsp;|&nbsp; ${cfmt(id)}</span></div>`}
+  const sc=r.k==PC.k&&PC.side=="call"?" sel":"",sp=r.k==PC.k&&PC.side=="put"?" sel":"";
+  h+=`<div class="ocr" onclick="pcChainPick(event,${r.k})"><div class="oca${sc}"><b>${px(r.c.ltp)}</b>${pcs(r.c.pc)}</div><div class="ocq"><b>${fk(r.k)}</b><div class="obr"><i class="c" style="width:${w(r.c.oi)}%"></i><i class="p" style="width:${w(r.p.oi)}%"></i></div></div><div class="oca rt${sp}"><b>${px(r.p.ltp)}</b>${pcs(r.p.pc)}</div></div>`});
+ if(box._h!==h){const st0=box.scrollTop;box.innerHTML=h;box._h=h;box.scrollTop=st0}
+ if(first){const sp=box.querySelector(".ocspot");if(sp)box.scrollTop=Math.max(0,sp.offsetTop-box.clientHeight/2)}}
+function pcChainPick(ev,k){const b=ev.currentTarget.getBoundingClientRect(),call=ev.clientX<b.left+b.width/2;
+ PC.k=k;PC.side=call?"call":"put";if(PC.sc&&!PC.split)PC.view=PC.side;PC.x=-1;PC.se=null;pcChainX();pcTick()}
 function pcPos(){if(!PC.fno||!OC.data||!PC.k)return null;return st.fp[fpKey({id:PC.id,exp:OC.data.exp,k:PC.k,call:PC.side=="call"})]||null}
 function pcSeOpen(){const p=pcPos();if(!p)return;PC.se={tg:p.tg||null,sl:p.sl||null};PC.x=-1;pcTick()}
 function pcSeX(){PC.se=null;pcTick()}
@@ -1306,7 +1338,7 @@ function pcSeDrag(cv,e,k){const m=cv._m,p=pcPos();if(!m||!p)return;const b=cv.ge
 function pcOvHit(cv,e,drag){const h=cv._h;if(!h)return null;const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
  return h.find(r=>(drag?r.k!="btn":r.k=="btn")&&x>=r.x-6&&x<=r.x+r.w+6&&y>=r.y-8&&y<=r.y+r.h+8)||null}
 function pcOv(g,cv,Y,pR,W,p){
- const cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue("--bg").trim()||"#fff",col=chartCol(),H=cv.clientHeight,lo=28,hi=H-34,
+ const cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue("--bg").trim()||"#fff",col=chartCol(),H=cv.clientHeight,lo=66,hi=H-34,
  cl=y=>Math.max(lo,Math.min(hi,y)),se=PC.se,hit=[],F="600 11px Roboto,system-ui,sans-serif",blue="#5669ff";
  const tag=(y,t,bgc,fg,bd)=>{g.fillStyle=bgc;g.beginPath();g.roundRect?g.roundRect(pR,y-10,W-pR,20,[4,0,0,4]):g.rect(pR,y-10,W-pR,20);g.fill();if(bd){g.strokeStyle=bd;g.lineWidth=1;g.setLineDash([]);g.stroke()}g.fillStyle=fg;g.textAlign="center";g.font=F;g.fillText(t,pR+(W-pR)/2,y)};
  const ln=(y,c)=>{g.setLineDash([3,3]);g.strokeStyle=c;g.lineWidth=1;g.beginPath();g.moveTo(0,y);g.lineTo(pR,y);g.stroke();g.setLineDash([])};
@@ -1337,11 +1369,12 @@ function pcTick(){
  if(apiBase()&&ysym(id)&&!CH.loading&&Date.now()-CH.fetched>45000){CH.fetched=Date.now();loadChart(true)}
  syncLast();
  pcFeed();
+ {const p0=pcPos(),q0=pcQ();if(p0&&q0&&q0.ltp>0)p0.ltp=q0.ltp;liveSync();fpCheck()}
  const d=pcSeries(),q=PC.view!="idx"&&PC.fno?pcQ():null,call=PC.side=="call",hd=el.querySelector("#pch");
  let nm=o.name,ln=o.ltp>0?`${pf(o.ltp).replace(/,/g,"")} <span class="${cls(dlt(id))}">${cfmt(id)}</span>`:"";
  if(q&&OC.data){nm=`${id} ${fexp(OC.data.exp)} ${fk(PC.k)} ${call?"Call":"Put"}`;ln=`${pf(q.ltp)} <span class="${cls(q.pc)}">${ctChg(q)}</span>`}
  if(d&&PC.x>=0&&PC.x<d.c.length){const i=PC.x;ln=`<span style="font-size:12.5px">O ${pf(d.o[i])} H ${pf(d.h[i])} L ${pf(d.l[i])} C ${pf(d.c[i])}<br>${fdate(d.t[i])}</span>`}
- const h1=`<b>${nm}</b>${ln}`;if(hd._h!==h1){hd.innerHTML=h1;hd._h=h1}
+ const h1=`<div class="pct"><b>${nm}</b><i>• ${PC.tf}</i></div><div class="pcp">${ln}</div>`;if(hd._h!==h1){hd.innerHTML=h1;hd._h=h1}
  
  let ov="",bt="";
  if(PC.fno&&OC.data&&PC.k){
@@ -1353,7 +1386,7 @@ function pcTick(){
   inr0=x=>Math.round(x).toLocaleString("en-IN");
   const pos=pcPos(),pg=pos?fpPnl(pos):0,se=PC.se;
   if(PC.sc&&qq&&se)bt+='<div class="pbn"><div class="pbg"><button class="cn" onclick="pcSeX()">Cancel</button><button class="cf"'+(se.tg==null&&se.sl==null?' disabled':'')+' onclick="pcSeOk()">Confirm</button></div></div>';
-  else if(PC.sc&&qq)bt+='<div class="pbn"><div class="pbc" onclick="openChain(PC.id)">'+id+' '+fexp(ex)+' '+fk(PC.k)+' '+(PC.side=="put"?"Put":"Call")+IC_DN+'</div><div class="pbm">'+(pos?'Avg '+pf(pos.avg)+' · ':'')+'Mkt '+pf(qq.ltp)+'</div>'
+  else if(PC.sc&&qq)bt+='<div class="pbn"><div class="pbc" onclick="pcChain()">'+id+' '+fexp(ex)+' '+fk(PC.k)+' '+(PC.side=="put"?"Put":"Call")+IC_DN+'</div><div class="pbm">'+(pos?'Avg '+pf(pos.avg)+' · ':'')+'Mkt '+pf(qq.ltp)+'</div>'
    +(pos?'<div class="pbp '+cls(pg)+'">'+inr(pg)+'<small>+'+pos.q+(pos.sl||pos.tg?' · SL/TGT':'')+'</small></div>':'')
    +'<div class="pbr"><span>Balance : ₹'+inr0(st.cash)+'</span><span><u>To buy</u> ₹'+inr0(req)+' <button class="rf" onclick="pcTick()" aria-label="Refresh">'+RF+'</button></span></div>'
    +'<div class="pbg"><button class="gb'+(low?' off" disabled':'"')+' onclick="pcBuy()">Buy</button><div class="stp"><button onclick="pcQty(-1)" aria-label="Decrease">'+IC_MIN+'</button><b>'+n+'</b><button onclick="pcQty(1)" aria-label="Increase">'+IC_PLS+'</button></div>'
@@ -1362,12 +1395,12 @@ function pcTick(){
  el.classList.toggle("sc",!!PC.sc);const qv="";const qb=el.querySelector("#qsb");if(qb._h!==qv){qb.innerHTML=qv;qb._h=qv}
  const oc=el.querySelector("#pcc");if(oc._h!==ov){oc.innerHTML=ov;oc._h=ov}
  const bx=el.querySelector("#pbt");if(bx._h!==bt){bx.innerHTML=bt;bx._h=bt}
- drawPro()}
+ pcChainDraw();drawPro()}
 function drawPro(){
  drawOne("cvP",PC.view);
  if(!PC.split)return;drawOne("cvO",PC.side);
  const q=pcQ(),h=document.getElementById("pch2");
- if(h&&OC.data)h.innerHTML=`<b>${PC.id} ${fexp(OC.data.exp)} ${fk(PC.k)} ${PC.side=="put"?"Put":"Call"} • ${PC.tf}</b>${q?`${pf(q.ltp)} <span class="${cls(q.pc)}">${ctChg(q)}</span>`:""}`}
+ if(h&&OC.data)h.innerHTML=`<div class="pct"><b>${PC.id} ${fexp(OC.data.exp)} ${fk(PC.k)} ${PC.side=="put"?"Put":"Call"}</b><i>• ${PC.tf}</i></div><div class="pcp">${q?`${pf(q.ltp)} <span class="${cls(q.pc)}">${ctChg(q)}</span>`:""}</div>`}
 function drawOne(cid,view){
  const cv=document.getElementById(cid);if(!cv)return;
  const W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;if(!W||!H)return;
@@ -1684,12 +1717,12 @@ function fpDom(){let t=0;for(const [k,p] of Object.entries(st.fp)){const g=fpPnl
  const T=new Date().toDateString(),tt=t+st.fc.filter(x=>new Date(x.d).toDateString()==T).reduce((a,x)=>a+x.pnl,0),e=document.getElementById("fptot");if(e){e.textContent=inr(tt);e.className="pv "+cls(tt)}}
 async function fpFast(){const TD=new Date().toDateString(),L=Object.values(st.fp).concat(st.fc.filter(z=>new Date(z.d).toDateString()==TD)).filter(p=>p.ik);
  if(!L.length||FF.b||Date.now()<(FF.f||0)||!apiBase()||document.hidden)return;
- const on=S.sub[S.page]=="Positions",sl=Object.values(st.fp).some(p=>p.sl||p.tg);
- if(!on&&Date.now()-(FF.t||0)<(sl?3000:10000))return;
+ const on=S.sub[S.page]=="Positions"||!!document.querySelector(".sheet.pc"),sl=Object.values(st.fp).some(p=>p.sl||p.tg);
+ if(!on&&Date.now()-(FF.t||0)<(sl?1000:10000))return;
  if(FP.init&&!mktState(L[0].id).open)return;
  FF.b=1;FF.t=Date.now();
  try{const j=await apiGet("/oltp?k="+[...new Set(L.map(p=>p.ik))].map(encodeURIComponent).join(","),4000);
-  if(j&&j.q){L.forEach(p=>{const t=j.q[p.ik];if(t&&t.p>0)p.ltp=t.p});FF.ok=Date.now();save();fpCheck();fpDom()}}
+  if(j&&j.q){L.forEach(p=>{const t=j.q[p.ik];if(t&&t.p>0){LV[p.ik]={p:t.p,t:Date.now()};p.ltp=t.p}});FF.ok=Date.now();save();fpCheck();fpDom()}}
  catch(e){FF.f=Date.now()+5000}finally{FF.b=0}}
 setInterval(fpFast,1000);
 /* ---------- Pull to refresh (spinner + "refreshed" pill, like Groww) ---------- */
@@ -1712,7 +1745,7 @@ async function fpPoll(){const TD=new Date().toDateString(),L=Object.values(st.fp
   for(const p0 of Object.values(g)){let d=null;
    if(apiBase()){try{const j=await apiGet("/options?s="+encodeURIComponent(p0.id)+"&e="+p0.exp,10000);if(j&&j.rows&&j.rows.length)d=j}catch(e){}}else d=synthChain(p0.id,p0.exp);
    if(!d)continue;const R=ocRows(d,p0.id);
-   L.filter(p=>p.id==p0.id&&p.exp==p0.exp).forEach(p=>{const r=R.find(x=>x.k==p.k),q=r&&(p.call?r.c:r.p);if(q&&q.ik&&!p.ik)p.ik=q.ik;if(q&&q.ltp>0&&!(p.ik&&Date.now()-(FF.ok||0)<6000))p.ltp=q.ltp})}
+   L.filter(p=>p.id==p0.id&&p.exp==p0.exp).forEach(p=>{const r=R.find(x=>x.k==p.k),q=r&&(p.call?r.c:r.p);if(q&&q.ik&&!p.ik)p.ik=q.ik;if(q&&q.ltp>0&&!(p.ik&&Date.now()-(FF.ok||0)<6000)&&!lvFresh(p.ik))p.ltp=q.ltp})}
   FP.init=1;save();fpCheck();
   if((S.page=="fno"&&S.sub.fno=="Positions"||S.page=="stocks"&&S.sub.stocks=="Positions")&&!document.querySelector(".sheet,.cs")&&document.activeElement.tagName!="INPUT")render()}
  finally{FP.busy=0}}
