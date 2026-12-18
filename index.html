@@ -492,6 +492,18 @@ html,body{overscroll-behavior-y:none}
 #pcr.draw button.on,#pcr.ind button.on{background:var(--ink);color:var(--bg)}
 #pcr s{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px}
 .sheet.pc .pco{display:none;border-top:5px solid var(--line)}.sheet.pc.split .pco{display:block}
+/* resize handles (chart split + chart/order panel) */
+.sheet.pc .rsz{position:relative;height:0;flex:0 0 0;z-index:5;touch-action:none;display:none}
+.sheet.pc .rsz::before{content:"";position:absolute;left:0;right:0;top:-14px;height:28px}
+.sheet.pc .rsz i{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);pointer-events:none}
+.sheet.pc.split .rsz1{display:block}
+.sheet.pc .rsz1 i{width:40px;height:13px;border-radius:7px;background:var(--soft);display:grid;place-items:center;color:var(--mute);font:700 11px/1 system-ui;letter-spacing:1.5px;font-style:normal;padding-bottom:3px}
+.sheet.pc .rsz1 i::before{content:"····"}
+.sheet.pc.hp .rsz2{display:block}
+.sheet.pc .rsz2 i{width:36px;height:4px;border-radius:3px;background:var(--mute);opacity:.4}
+.sheet.pc .rsz.on i{opacity:1}
+#pbt{position:relative;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;flex:0 0 auto}#pbt>*{flex:none}
+
 .lvd{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dn);margin-right:3px;vertical-align:1px;animation:lvp 1.2s infinite}@keyframes lvp{50%{opacity:.25}}
 .sheet.tkc{z-index:12;padding:0;display:flex;flex-direction:column;overflow:hidden}
 .tkh{display:flex;align-items:center;height:calc(54px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0}
@@ -1220,21 +1232,21 @@ async function ctPoll(){
 /* latest live tick per contract (single source of truth for chart price, P&L, SL/TGT) */
 const LV={};const lvFresh=ik=>{const l=ik&&LV[ik];return l&&Date.now()-l.t<10000?l:null};
 function liveSync(){for(const p of Object.values(st.fp)){const l=lvFresh(p.ik);if(l)p.ltp=l.p}}
-const PC={n:70,off:0,tf:"5m",sc:0,side:"call",view:"idx",k:0,lots:1,x:-1,tfm:0,keep:0,ptr:new Map()};
-try{PC.sc=+localStorage.getItem("abhyas_scalper")||0}catch(e){}
+const PC={n:70,off:0,tf:"5m",sc:0,side:"call",view:"idx",k:0,lots:1,x:-1,tfm:0,keep:0,sp:.5,pc:null,tfo:"1m",od:null,ok:"",of:0,ptr:new Map()};
+try{PC.sc=+localStorage.getItem("abhyas_scalper")||0;const a=parseFloat(localStorage.getItem("abhyas_pc_sp")),b=parseFloat(localStorage.getItem("abhyas_pc_pc"));if(a>=.2&&a<=.8)PC.sp=a;if(b>=0)PC.pc=b}catch(e){}
 const TFR={"30s":"","1m":"M1","2m":"M2","3m":"M1","5m":"M5","10m":"M5","15m":"1W","30m":"M30","1h":"1M","1D":"6M","1W":"5Y"};
 const pf=v=>(+v).toFixed(2);
 const IC_DN='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 function openFull(){
  if(!sel||document.querySelector(".sheet.pc"))return;
  const id=sel;PC.id=id;PC.fno=FNO.has(id);PC.off=0;PC.n=140;PC.x=-1;PC.tfm=0;PC.side="call";PC.view="idx";PC.lots=1;PC.k=0;
- PC.bar=PC.tool=PC.p1=null;PC.split=0;CH.range=TFR[PC.tf];CH.key="";CH.data=null;CH.type="candle";
+ PC.bar=PC.tool=PC.p1=null;PC.split=0;PC.act="p";PC.od=null;PC.ok="";PC.of=0;CH.range=TFR[PC.tf];CH.key="";CH.data=null;CH.type="candle";
  if(PC.fno&&OC.id!=id){OC.id=id;OC.exp=null;OC.first=false;OC.failUntil=0;OC.ts=0;OC.data=synthChain(id);OC.exp=OC.data.exp;loadChain()}
  const el=document.createElement("div");el.className="sheet fc pc";
  el.innerHTML=`<div class="pt"><button onclick="closePro()" aria-label="Close">${GRI.x}</button><button onclick="soon()" aria-label="Search">${IC_SRCH}</button><button class="tf" id="pctf" data-bar="tf" onclick="pcBar('tf')">${PC.tf}</button><button data-bar="draw" onclick="pcBar('draw')" aria-label="Draw">${IC_BRUSH}</button><button data-bar="ind" onclick="pcBar('ind')" aria-label="Indicators">${IC_FX}</button><button data-split onclick="pcSplit()" aria-label="Split chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path class="sh-t" d="M4 12V8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4z" fill="currentColor" stroke="none"/><path class="sh-b" d="M4 12v4a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-4z" fill="currentColor" stroke="none"/><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M4 12h16"/></svg></button><button onclick="soon()" aria-label="GR-1">${IC_SWIRL}</button><button onclick="soon()" aria-label="Settings">${IC_SET}</button></div><div id="pcr"></div>
- <div class="pcw"><canvas id="cvP"></canvas><div class="pch" id="pch"></div><div class="pld" id="pld">Loading chart…</div><div class="pcc" id="pcc"></div><div class="qsb" id="qsb"></div><button class="pjmp" onclick="PC.off=0;drawPro()" aria-label="Latest">${IC_UP.replace('M5 15l7-7 7 7','M7 17L17 7M8 7h9v9')}</button></div><div class="pcw pco"><canvas id="cvO"></canvas><div class="pch" id="pch2"></div></div><div id="pbt"></div>`;
- document.body.appendChild(el);wirePro(el.querySelector("#cvP"));wirePro(el.querySelector("#cvO"));
- clearInterval(PC.t);PC.t=setInterval(pcTick,1200);loadChart();pcTick();if(PC.sc&&PC.fno&&!PC.split)pcSplit()}
+ <div class="pcw"><canvas id="cvP"></canvas><div class="pch" id="pch"></div><div class="pld" id="pld">Loading chart…</div><div class="pcc" id="pcc"></div><div class="qsb" id="qsb"></div><button class="pjmp" onclick="PC.off=0;drawPro()" aria-label="Latest">${IC_UP.replace('M5 15l7-7 7 7','M7 17L17 7M8 7h9v9')}</button></div><div class="rsz rsz1" id="rsz1" aria-label="Resize charts"><i></i></div><div class="pcw pco"><canvas id="cvO"></canvas><div class="pch" id="pch2"></div></div><div class="rsz rsz2" id="rsz2" aria-label="Resize chart and order panel"><i></i></div><div id="pbt"></div>`;
+ document.body.appendChild(el);wirePro(el.querySelector("#cvP"));wirePro(el.querySelector("#cvO"));pcRsz(el);
+ clearInterval(PC.t);PC.t=setInterval(pcTick,1200);loadChart();pcLoadO();pcTick();if(PC.sc&&PC.fno&&!PC.split)pcSplit()}
 function closePro(){document.querySelector(".pcsh")?.remove();if(PC.fromCt!==undefined){sel=PC.fromCt;delete PC.fromCt}clearInterval(PC.t);document.querySelector(".sheet.pc")?.remove();CH.range="1D";CH.key="";CH.data=null;if(sel&&document.querySelector(".sheet.dt"))loadChart()}
 function closeFull(){closePro()}
 function pcBar(b){PC.bar=PC.bar==b?null:b;PC.p1=null;if(PC.bar!="draw")PC.tool=null;pcRow()}
@@ -1242,7 +1254,7 @@ function pcRow(){const e=document.getElementById("pcr");if(!e)return;
  document.querySelectorAll(".sheet.pc [data-bar]").forEach(x=>x.classList.toggle("act",x.dataset.bar==PC.bar));
  const c=(on,fn,t)=>`<button class="${on?"on":""}" onclick="${fn}">${t}</button>`;
  e.className=PC.bar||"";
- e.innerHTML=PC.bar=="tf"?Object.keys(TFR).map(t=>c(PC.tf==t,`pcTf('${t}')`,t=="1h"?"1H":t)).join("")
+ e.innerHTML=PC.bar=="tf"?Object.keys(TFR).map(t=>c(pcT(pcA())==t,`pcTf('${t}')`,t=="1h"?"1H":t)).join("")
  :PC.bar=="draw"?[["h","─ Horizontal Line"],["t","╱ Trend Line"],["r","▭ Rectangle"],["f","≡ Fib Retracement"]].map(([k,t])=>c(PC.tool==k,`pcTool('${k}')`,t)).join("")+c(0,"pcClear()","Clear")
  :PC.bar=="ind"?c(0,"soon()","＋ Add")+c(0,"soon()","⚙")+[["vol","Volume"],["ma","<s style='background:#e0356f'></s>MA (9)"],["ema","<s style='background:#08a6e0'></s>EMA (9)"]].map(([k,t])=>c(IND[k],`pcInd('${k}')`,t)).join(""):"";
  e.querySelector(".on")?.scrollIntoView({inline:"center",block:"nearest"});drawPro()}
@@ -1257,10 +1269,48 @@ function pcPlace(cv,e){const m=cv._m,b=cv.getBoundingClientRect(),i=Math.max(0,M
  p={t:m.d.t[i],p:m.mn+(1-(e.clientY-b.top-m.pT)/m.ph)*(m.mx-m.mn)};
  if(PC.tool!="h"&&!PC.p1){PC.p1=p;toast("Now tap the second point");return}
  saveDraw([...drawings(),{k:PC.tool,a:PC.p1||p,b:p}]);PC.p1=PC.tool=null;pcRow()}
-function pcSplit(){if(!PC.fno)return toast("Option chart is not available for this symbol");PC.split^=1;PC.view="idx";PC.x=-1;const q=document.querySelector(".sheet.pc");q.classList.toggle("split",!!PC.split);PC.act="p";q.classList.remove("ao");q.querySelector("[data-split]").classList.toggle("act",!!PC.split);pcTick()}
-function pcAgg(d){const k={"3m":180,"10m":600}[PC.tf];if(!d||!k)return d;const o={t:[],o:[],h:[],l:[],c:[],v:[]};
+function pcSplit(){if(!PC.fno)return toast("Option chart is not available for this symbol");PC.split^=1;PC.view="idx";PC.x=-1;const q=document.querySelector(".sheet.pc");q.classList.toggle("split",!!PC.split);PC.act="p";q.classList.remove("ao");q.querySelector("[data-split]").classList.toggle("act",!!PC.split);pcSp();pcTick()}
+
+/* ---- resize handles ---- */
+function pcSp(){const q=document.querySelector(".sheet.pc");if(!q)return;const t=q.querySelector("#cvP").parentNode,o=q.querySelector(".pco");
+ if(PC.split){t.style.flex=PC.sp+" 1 0";o.style.flex=(1-PC.sp)+" 1 0"}else{t.style.flex="";o.style.flex=""}}
+function pcFit(){const q=document.querySelector(".sheet.pc"),b=document.getElementById("pbt");if(!q||!b)return;
+ const f=b.querySelector(".pbn"),pb=b.querySelector(".pbb");b.style.height="";
+ if(!pb||!f||!f.querySelector(".pbc")){b._mx=0;b._nat=0;q.classList.remove("hp");return}
+ const nat=b.offsetHeight,mx=Math.max(0,nat-pb.offsetHeight),first=f.querySelector(".pbp")||f.querySelector(".pbr"),
+ def=first?Math.max(0,first.offsetTop-12):0,c=Math.max(0,Math.min(mx,PC.pc==null?def:PC.pc));
+ b._nat=nat;b._mx=mx;b._c=c;b.style.height=(nat-c)+"px";q.classList.toggle("hp",mx>0);drawPro()}
+function pcRsz(q){
+ const h1=q.querySelector("#rsz1"),h2=q.querySelector("#rsz2"),top=q.querySelector("#cvP").parentNode,bot=q.querySelector(".pco"),pb=q.querySelector("#pbt");
+ const drag=(h,start,move,end)=>{let y0=null;
+  h.addEventListener("pointerdown",e=>{y0=e.clientY;h.setPointerCapture(e.pointerId);h.classList.add("on");start();e.preventDefault()});
+  h.addEventListener("pointermove",e=>{if(y0==null)return;move(e.clientY-y0)});
+  const up=()=>{if(y0==null)return;y0=null;h.classList.remove("on");end()};
+  h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up)};
+ let th=0,tot=0,c0=0;
+ drag(h1,()=>{th=top.offsetHeight;tot=th+bot.offsetHeight},
+  dy=>{PC.sp=Math.max(.2,Math.min(.8,(th+dy)/tot));pcSp();drawPro()},
+  ()=>{try{localStorage.setItem("abhyas_pc_sp",PC.sp)}catch(e){}});
+ drag(h2,()=>{c0=pb._c||0},
+  dy=>{if(!pb._mx)return;const c=Math.max(0,Math.min(pb._mx,c0+dy));PC.pc=c;pb._c=c;pb.style.height=(pb._nat-c)+"px";drawPro()},
+  ()=>{try{if(PC.pc!=null)localStorage.setItem("abhyas_pc_pc",PC.pc)}catch(e){}})}
+addEventListener("resize",()=>{if(document.querySelector(".sheet.pc"))pcFit()});
+function pcAgg(d,tf=PC.tf){const k={"3m":180,"10m":600}[tf];if(!d||!k)return d;const o={t:[],o:[],h:[],l:[],c:[],v:[]};
  d.t.forEach((t,i)=>{const b=Math.floor(t/k)*k,n=o.t.length-1;if(o.t[n]!==b){o.t.push(b);o.o.push(d.o[i]);o.h.push(d.h[i]);o.l.push(d.l[i]);o.c.push(d.c[i]);o.v.push(d.v?.[i]||0)}else{o.h[n]=Math.max(o.h[n],d.h[i]);o.l[n]=Math.min(o.l[n],d.l[i]);o.c[n]=d.c[i];o.v[n]+=d.v?.[i]||0}});return o}
-function pcTf(t){if(!TFR[t])return toast("30s data is not available from the data source");PC.tf=t;PC.off=0;PC.x=-1;CH.range=TFR[t];CH.key="";CH.data=null;document.getElementById("pctf").textContent=t;loadChart();pcRow()}
+const pcA=()=>PC.fno?(PC.split?(PC.act=="o"?"o":"p"):(PC.view=="idx"?"p":"o")):"p";
+const pcT=a=>a=="o"?PC.tfo:PC.tf;
+function pcTfLab(){const e=document.getElementById("pctf");if(!e)return;const t=pcT(pcA());if(e.textContent!==t)e.textContent=t;
+ document.querySelectorAll("#pcr.tf button").forEach(b=>b.classList.toggle("on",b.textContent.toLowerCase()==t.toLowerCase()))}
+async function pcLoadO(silent){const id=PC.id;if(!id||!PC.fno)return;const r=TFR[PC.tfo]||"M1",key=id+"|"+r;
+ if(!silent){if(PC.ok==key&&PC.od)return;PC.ok=key;PC.od=null}
+ let d=null;const y=ysym(id);
+ if(apiBase()&&y){try{const j=await apiGet("/chart?s="+encodeURIComponent(y)+"&r="+r,12000);if(j&&j.c&&j.c.length>1)d=j}catch(e){}}
+ if(PC.id!==id||PC.ok!==key||!document.querySelector(".sheet.pc"))return;
+ if(!d){if(silent&&PC.od)return;if(!(P[id].ltp>0))return;d=synthSeries(id,{M1:"1D",M2:"1D",M5:"1D",M30:"1M"}[r]||r)}
+ PC.od=d;drawPro()}
+function pcTf(t){if(!TFR[t])return toast("30s data is not available from the data source");
+ if(pcA()=="o"){PC.tfo=t;PC.off=0;PC.x=-1;PC.ok="";PC.od=null;pcLoadO();pcRow();return}
+ PC.tf=t;PC.off=0;PC.x=-1;CH.range=TFR[t];CH.key="";CH.data=null;loadChart();pcRow()}
 function pcType(){CH.type=CH.type=="line"?"candle":"line";drawPro()}
 function pcScalp(){PC.sc=PC.sc?0:1;try{localStorage.setItem("abhyas_scalper",PC.sc)}catch(e){}if(!PC.sc)PC.view="idx";PC.x=-1;PC.se=null;if(PC.fno&&!!PC.split!==!!PC.sc)pcSplit();else pcTick()}
 function pcView(v){PC.view=v;if(v!="idx")PC.side=v;PC.x=-1;pcTick()}
@@ -1290,7 +1340,7 @@ async function pcPoll(){
   if(t&&t.p>0){LV[q.ik]={p:t.p,t:Date.now()};q.ltp=t.p;if(t.cp>0)q.pc=(t.p/t.cp-1)*100;tkPush(pcOk(),t.p)}}catch(e){}finally{PC.pb=0}}
 function pcFeed(){if(!PC.fno||!OC.data||!PC.k)return;const q=pcQ();if(q){const l=lvFresh(q.ik);if(l)q.ltp=l.p}if(q&&q.ltp>0&&(q.ik||OC.data.src!="sim"))tkPush(pcOk(),q.ltp);pcHist();pcPoll()}
 function pcOptReal(){
- const h=PH[pcOk()];if(!h||!h.d)return null;const H=h.d,k=({"1m":1,"2m":2,"3m":3,"5m":5,"10m":10,"15m":15,"30m":30,"1h":60}[PC.tf]||60)*60,b=tkBuf(pcOk()),o={t:[],o:[],h:[],l:[],c:[],v:[]};
+ const h=PH[pcOk()];if(!h||!h.d)return null;const H=h.d,k=({"1m":1,"2m":2,"3m":3,"5m":5,"10m":10,"15m":15,"30m":30,"1h":60}[PC.tfo]||60)*60,b=tkBuf(pcOk()),o={t:[],o:[],h:[],l:[],c:[],v:[]};
  const push=(t,op,hi,lo,cl,v)=>{const m=Math.floor(t/k)*k,n=o.t.length-1;
   if(n>=0&&o.t[n]==m){o.h[n]=Math.max(o.h[n],hi);o.l[n]=Math.min(o.l[n],lo);o.c[n]=cl;o.v[n]+=v}
   else if(n<0||m>o.t[n]){o.t.push(m);o.o.push(op==null?(n>=0?o.c[n]:cl):op);o.h.push(hi);o.l.push(lo);o.c.push(cl);o.v.push(v)}};
@@ -1299,8 +1349,8 @@ function pcOptReal(){
  return o.t.length?o:null}
 function pcSeries(view=PC.view){
  if(view!="idx"&&PC.fno&&OC.data&&PC.k){const r=pcOptReal();if(r)return{...r,opt:1};const q0=pcQ(),h0=PH[pcOk()];if(q0&&q0.ik&&apiBase()&&!(h0&&h0.fail))return null}
- const d=pcAgg(CH.data);if(!d)return null;
- if(view=="idx"||!PC.fno||!OC.data||!PC.k)return d;
+ const so=view!="idx"&&PC.fno&&OC.data&&PC.k,d=so?pcAgg(PC.od,PC.tfo):pcAgg(CH.data);if(!d)return null;
+ if(!so)return d;
  const call=PC.side=="call",K=PC.k,v=ocVol(PC.id),e=Date.parse(OC.data.exp+"T10:00:00Z"),
  f=(S,t)=>bs(S,K,Math.max(1e-4,(e-t*1000)/31536e6),.065,v,call),q=pcQ(),
  b=q&&q.ltp>0?q.ltp/Math.max(.01,f(P[PC.id].ltp,Date.now()/1000)):1,o=[],h=[],l=[],c=[];
@@ -1379,13 +1429,15 @@ function pcTick(){
  if(PC.fno&&OC.data&&(!PC.k||!ocRows().some(r=>r.k==PC.k))){let b=null;ocRows().forEach(r=>{if(!b||Math.abs(r.k-o.ltp)<Math.abs(b.k-o.ltp))b=r});if(b)PC.k=b.k}
  if(apiBase()&&ysym(id)&&!CH.loading&&Date.now()-CH.fetched>45000){CH.fetched=Date.now();loadChart(true)}
  syncLast();
+ if(PC.fno&&apiBase()&&ysym(id)&&Date.now()-PC.of>45000){PC.of=Date.now();pcLoadO(true)}
+ {const d2=PC.od,p2=o.ltp;if(d2&&p2>0&&["M1","M2","M5"].includes((PC.ok.split("|")[1]||""))){const n2=d2.c.length-1;d2.c[n2]=p2;d2.h[n2]=Math.max(d2.h[n2],p2);d2.l[n2]=Math.min(d2.l[n2],p2)}}
  pcFeed();
  {const p0=pcPos(),q0=pcQ();if(p0&&q0&&q0.ltp>0)p0.ltp=q0.ltp;liveSync();fpCheck()}
  const d=pcSeries(),q=PC.view!="idx"&&PC.fno?pcQ():null,call=PC.side=="call",hd=el.querySelector("#pch");
  let nm=o.name,ln=o.ltp>0?`${pf(o.ltp).replace(/,/g,"")} <span class="${cls(dlt(id))}">${cfmt(id)}</span>`:"";
  if(q&&OC.data){nm=`${id} ${fexp(OC.data.exp)} ${fk(PC.k)} ${call?"Call":"Put"}`;ln=`${pf(q.ltp)} <span class="${cls(q.pc)}">${ctChg(q)}</span>`}
  if(d&&PC.x>=0&&PC.x<d.c.length){const i=PC.x;ln=`<span style="font-size:12.5px">O ${pf(d.o[i])} H ${pf(d.h[i])} L ${pf(d.l[i])} C ${pf(d.c[i])}<br>${fdate(d.t[i])}</span>`}
- const h1=`<div class="pct"><b>${nm}</b><i>• ${PC.tf}</i></div><div class="pcp">${ln}</div>`;if(hd._h!==h1){hd.innerHTML=h1;hd._h=h1}
+ const h1=`<div class="pct"><b>${nm}</b><i>• ${pcT(PC.view!="idx"&&PC.fno?"o":"p")}</i></div><div class="pcp">${ln}</div>`;if(hd._h!==h1){hd.innerHTML=h1;hd._h=h1}
  
  let ov="",bt="";
  if(PC.fno&&OC.data&&PC.k){
@@ -1405,13 +1457,13 @@ function pcTick(){
   bt+=`<div class="pbb"><div>F&amp;O <b>₹${bal}</b></div><div class="pbs">${PC.sc?"":`<button class="chn" onclick="openChain(PC.id)">${IC.link.replace('width="16" height="16"','width="22" height="22"')}Chain</button>`}<button class="scp" onclick="pcScalp()">Scalper<i class="pcg ${PC.sc?"on":""}"></i></button></div></div>`}
  el.classList.toggle("sc",!!PC.sc);const qv="";const qb=el.querySelector("#qsb");if(qb._h!==qv){qb.innerHTML=qv;qb._h=qv}
  const oc=el.querySelector("#pcc");if(oc._h!==ov){oc.innerHTML=ov;oc._h=ov}
- const bx=el.querySelector("#pbt");if(bx._h!==bt){bx.innerHTML=bt;bx._h=bt}
+ const bx=el.querySelector("#pbt");if(bx._h!==bt){bx.innerHTML=bt;bx._h=bt;pcFit()}
  pcChainDraw();drawPro()}
 function drawPro(){
- drawOne("cvP",PC.view);
+ pcTfLab();drawOne("cvP",PC.view);
  if(!PC.split)return;drawOne("cvO",PC.side);
  const q=pcQ(),h=document.getElementById("pch2");
- if(h&&OC.data)h.innerHTML=`<div class="pct"><b>${PC.id} ${fexp(OC.data.exp)} ${fk(PC.k)} ${PC.side=="put"?"Put":"Call"}</b><i>• ${PC.tf}</i></div><div class="pcp">${q?`${pf(q.ltp)} <span class="${cls(q.pc)}">${ctChg(q)}</span>`:""}</div>`}
+ if(h&&OC.data)h.innerHTML=`<div class="pct"><b>${PC.id} ${fexp(OC.data.exp)} ${fk(PC.k)} ${PC.side=="put"?"Put":"Call"}</b><i>• ${PC.tfo}</i></div><div class="pcp">${q?`${pf(q.ltp)} <span class="${cls(q.pc)}">${ctChg(q)}</span>`:""}</div>`}
 function drawOne(cid,view){
  const cv=document.getElementById(cid);if(!cv)return;
  const W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;if(!W||!H)return;
@@ -1427,7 +1479,7 @@ function drawOne(cid,view){
  const raw=(mx-mn)/Math.max(4,Math.round(ph/45)),mag=Math.pow(10,Math.floor(Math.log10(raw))),stp=[1,2,2.5,4,5,10].map(m=>m*mag).find(s=>s>=raw)||10*mag,dec=stp%1?2:0;
  g.font=FN;g.textBaseline="middle";g.lineWidth=1;g.strokeStyle=col.line;g.fillStyle=col.mute;g.setLineDash([3,4]);g.textAlign="left";
  for(let p=Math.ceil(mn/stp)*stp;p<mx;p+=stp){const y=Y(p);g.beginPath();g.moveTo(0,y);g.lineTo(pR,y);g.stroke();g.fillText(p.toFixed(dec),pR+6,y)}
- const intr=PC.tf=="5m"||PC.tf=="15m"||PC.tf=="1h",F=new Intl.DateTimeFormat("en-GB",{timeZone:chartTZ(),day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hourCycle:"h23"});
+ const tf=view!="idx"&&PC.fno&&OC.data&&PC.k?PC.tfo:PC.tf,intr=tf!="1D"&&tf!="1W",F=new Intl.DateTimeFormat("en-GB",{timeZone:chartTZ(),day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hourCycle:"h23"});
  let lx=-99,pk="",pm="";g.textAlign="center";
  for(let i=s0;i<e2;i++){const p={};F.formatToParts(new Date(d.t[i]*1000)).forEach(x=>p[x.type]=x.value);
   const dk=p.day+p.month;let lab="",bd=0;
@@ -1452,13 +1504,13 @@ function drawOne(cid,view){
  g.strokeStyle=lc;g.lineWidth=1;g.beginPath();g.moveTo(0,ly);g.lineTo(pR,ly);g.stroke();
  g.fillStyle=lc;g.beginPath();g.roundRect?g.roundRect(pR,ly-10,W-pR,20,[4,0,0,4]):g.rect(pR,ly-10,W-pR,20);g.fill();
  g.fillStyle="#fff";g.font="600 11px Roboto,system-ui,sans-serif";g.fillText(pf(last).replace(/,/g,""),pR+(W-pR)/2,ly);
- {const per={"1m":60,"2m":120,"3m":180,"5m":300,"10m":600,"15m":900,"30m":1800,"1h":3600}[PC.tf],rem=per?per-(Date.now()/1e3-d.t[N-1]):0;
+ {const per={"1m":60,"2m":120,"3m":180,"5m":300,"10m":600,"15m":900,"30m":1800,"1h":3600}[tf],rem=per?per-(Date.now()/1e3-d.t[N-1]):0;
   if(per&&rem>0&&rem<=per&&mktState(PC.id).open){const tx=String(Math.floor(rem/60)).padStart(2,"0")+":"+String(Math.floor(rem%60)).padStart(2,"0"),cy=Math.min(H-BX-10,ly+22);
    g.fillStyle=rgba(col.mute,.18);g.fillRect(pR+2,cy-9,W-pR-4,18);g.fillStyle=col.ink;g.font="500 11px Roboto,system-ui,sans-serif";g.fillText(tx,pR+(W-pR)/2,cy)}}
  if(PC.x>=s0&&PC.x<e2){const x=X(PC.x),y=Y(d.c[PC.x]);g.setLineDash([4,4]);g.strokeStyle=col.mute;g.beginPath();g.moveTo(x,pT-30);g.lineTo(x,H-BX);g.moveTo(0,y);g.lineTo(pR,y);g.stroke();g.setLineDash([])}}
 function wirePro(cv){
  const M=PC.ptr;M.clear();let sx=0,sy=0,so=0,sv=0,sz=1,t0=0,mv=0,pd=0,pn=0,mode="",vert=false,lastTap=0;
- cv.addEventListener("pointerdown",e=>{PC.act=cv.id=="cvO"?"o":"p";document.querySelector(".sheet.pc")?.classList.toggle("ao",PC.act=="o");cv.setPointerCapture(e.pointerId);M.set(e.pointerId,e.clientX);
+ cv.addEventListener("pointerdown",e=>{PC.act=cv.id=="cvO"?"o":"p";document.querySelector(".sheet.pc")?.classList.toggle("ao",PC.act=="o");pcTfLab();cv.setPointerCapture(e.pointerId);M.set(e.pointerId,e.clientX);
   if(M.size==1){sx=e.clientX;sy=e.clientY;so=PC.off;sv=cv._o||0;sz=cv._z||1;t0=Date.now();mv=0;vert=false;
    mode=cv._m&&e.clientX-cv.getBoundingClientRect().left>cv._m.pR?"scale":"pan";
    if(PC.se){const h=pcOvHit(cv,e,1);if(h){mode="se";PC.sd=h.k}}}
