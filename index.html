@@ -1411,6 +1411,7 @@ function pcOv(g,cv,Y,pR,W,p){
   const w=(()=>{g.font="500 11.5px Roboto,system-ui,sans-serif";return pt.reduce((a,z)=>a+g.measureText(z[0]).width,0)+18})();
   g.save();g.translate(x0,0);pill(ay,pt,"btn",0);g.restore();hit.length=0;hit.push({k:"btn",x:0,y:ay-12,w:x0+w+8,h:24})}
  cv._h=hit;g.restore()}
+function pcExit(){const p=pcPos();if(!p)return;if(p.q<0)pcBuy();else pcSell()}
 function pcSell(){
  if(!PC.fno||!OC.data||!PC.k)return;const t0=performance.now(),q=pcQ(),m=mktState(PC.id);if(!m.open)return toast(m.why);
  const c={id:PC.id,exp:OC.data.exp,k:PC.k,call:PC.side=="call"},k=fpKey(c),p=st.fp[k],n=PC.lots*(LOTS[PC.id]||1),el=()=>Math.max(.01,(performance.now()-t0)/1e3).toFixed(2);
@@ -1453,7 +1454,7 @@ function pcTick(){
    +(pos?'<div class="pbp '+cls(pg)+'">'+inr(pg)+'<small>'+(pos.q>0?'+':'')+pos.q+(pos.sl||pos.tg?' · SL/TGT':'')+'</small></div>':'')
    +'<div class="pbr"><span>Balance : ₹'+inr0(st.cash)+'</span><span><u>To buy</u> ₹'+inr0(req)+' <button class="rf" onclick="pcTick()" aria-label="Refresh">'+RF+'</button></span></div>'
    +'<div class="pbg"><button class="gb'+(low?' off" disabled':'"')+' onclick="pcBuy()">Buy</button><div class="stp"><button onclick="pcQty(-1)" aria-label="Decrease">'+IC_MIN+'</button><b>'+n+'</b><button onclick="pcQty(1)" aria-label="Increase">'+IC_PLS+'</button></div>'
-   +(low&&!pos?'<button class="am2" onclick="openAddMoney()">Add money</button>':'<button class="sl" onclick="pcSell()">Sell</button>')+'</div></div>';
+   +(low&&!pos?'<button class="am2" onclick="openAddMoney()">Add money</button>':pos?'<button class="sl" onclick="pcExit()">Exit</button>':'<button class="sl" onclick="pcSell()">Sell</button>')+'</div></div>';
   bt+=`<div class="pbb"><div>F&amp;O <b>₹${bal}</b></div><div class="pbs">${PC.sc?"":`<button class="chn" onclick="openChain(PC.id)">${IC.link.replace('width="16" height="16"','width="22" height="22"')}Chain</button>`}<button class="scp" onclick="pcScalp()">Scalper<i class="pcg ${PC.sc?"on":""}"></i></button></div></div>`}
  el.classList.toggle("sc",!!PC.sc);const qv="";const qb=el.querySelector("#qsb");if(qb._h!==qv){qb.innerHTML=qv;qb._h=qv}
  const oc=el.querySelector("#pcc");if(oc._h!==ov){oc.innerHTML=ov;oc._h=ov}
