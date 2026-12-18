@@ -134,7 +134,7 @@ main>h2:first-child{margin-top:14px}
 .ctip{position:absolute;left:14.5px;top:0;right:14.5px;font-size:11.5px;color:var(--mute);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;pointer-events:none}.ctip b{color:var(--ink);font-weight:600}
 .cexp{position:absolute;right:14.5px;bottom:6px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--ink)}
 .rng{display:flex;align-items:center;margin:16px 14.5px 0}
-.rng button{flex:0 0 41.6px;height:22px;border:1px solid transparent;border-radius:12px;background:none;color:var(--mute);font-size:11px;font-weight:500;padding:0}
+.rng button{flex:0 1 41.6px;min-width:0;height:22px;border:1px solid transparent;border-radius:12px;background:none;color:var(--mute);font-size:11px;font-weight:500;padding:0}
 .rng button.on{background:var(--soft);color:var(--ink);border-color:var(--ink)}
 .rng .ctype{margin-left:auto;flex:0 0 28px;height:28px;border:0;background:none;color:var(--acc);display:grid;place-items:center}
 .dtabs{display:flex;padding:0 14.5px;border-bottom:1px solid var(--line);margin-top:19px}
@@ -492,6 +492,13 @@ html,body{overscroll-behavior-y:none}
 #pcr.draw button.on,#pcr.ind button.on{background:var(--ink);color:var(--bg)}
 #pcr s{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px}
 .sheet.pc .pco{display:none;border-top:5px solid var(--line)}.sheet.pc.split .pco{display:block}
+.lvd{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dn);margin-right:3px;vertical-align:1px;animation:lvp 1.2s infinite}@keyframes lvp{50%{opacity:.25}}
+.sheet.tkc{z-index:12;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.tkh{display:flex;align-items:center;height:calc(54px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0}
+.tkn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.tkn b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tkn span{font-size:12.5px;color:var(--mute)}
+.tkw{height:26px;padding:0 11px;border:1px solid var(--ink);border-radius:13px;background:var(--soft);color:var(--ink);font-size:11px;font-weight:500;margin-right:6px}
+.tkcw{position:relative;flex:1;min-height:0;margin-top:8px}.tkcw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.sheet.tkc .csb{margin:0;padding:12px 14.5px calc(16px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -918,7 +925,7 @@ function synthSeries(id,range){
   hh.push(+(Math.max(op,cl)*(1+r()*sv*.6)).toFixed(2));ll.push(+(Math.min(op,cl)*(1-r()*sv*.6)).toFixed(2));v.push(Math.round(1000+r()*5000))}
  return{t,o:oo,h:hh,l:ll,c,v,pc:range=="1D"?o.open:null,meta:{}}}
 async function loadChart(silent){
- const id=sel;if(!id)return;const key=id+"|"+CH.range;
+ const id=sel;if(!id)return;if(CH.range=="LIVE"){CH.loading=false;CH.key="LIVE";CH.data=null;updateSheet();return}const key=id+"|"+CH.range;
  if(!silent){if(CH.key==key&&CH.data)return;CH.key=key;CH.data=null;CH.loading=true;CH.scrub=-1;updateSheet()}
  let d=null;const y=ysym(id);
  if(apiBase()&&y){try{const j=await apiGet("/chart?s="+encodeURIComponent(y)+"&r="+CH.range,12000);if(j&&j.c&&j.c.length>1)d=j}catch(e){}}
@@ -927,7 +934,7 @@ async function loadChart(silent){
  if(!(P[id].ltp>0)&&d.c.length){P[id].ltp=d.c[d.c.length-1];P[id].open=d.pc||d.c[0]}
  CH.data=d;CH.loading=false;CH.fetched=Date.now();updateSheet()}
 function syncLast(){const d=CH.data;if(!d||!["1D","5D","M1","M2","M5"].includes(CH.range)||!sel)return;const n=d.c.length-1,p=P[sel].ltp;d.c[n]=p;d.h[n]=Math.max(d.h[n],p);d.l[n]=Math.min(d.l[n],p)}
-function setRange(r){CH.range=r;CH.scrub=-1;updateRng();loadChart()}
+function setRange(r){if(r=="LIVE"&&CH.range=="LIVE"){tkCycle();toast("Showing last "+tkWl())}CH.range=r;CH.scrub=-1;updateRng();loadChart()}
 function toggleType(){CH.type=CH.type=="line"?"candle":"line";CH.scrub=-1;updateRng();updateSheet()}
 const IC_LINE='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16l4.5-6 3.5 3 3.5-6 3 2.5 3-5"/></svg>';
 const IC_BRUSH='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4L9.5 18.5 5 19.5l1-4.5z"/><path d="M12.5 7.5l4 4"/><path d="M3 21.5c2.5-1.2 5 1.2 7.5 0"/></svg>';
@@ -942,7 +949,7 @@ const IC_SRCH='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" strok
 const IC_EXP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const IC_INFO='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4" stroke-width="2.2"/></svg>';
 const IC_UP='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg>';
-const rngHTML=()=>RANGES.map(r=>`<button data-r="${r}" onclick="setRange('${r}')">${rlab(r)}</button>`).join("")+`<button class="ctype" onclick="toggleType()" aria-label="Chart type"></button>`;
+const rngHTML=()=>(sel&&P[sel]&&P[sel].k=="ix"?'<button data-r="LIVE" onclick="setRange(\'LIVE\')"><i class="lvd"></i>LIVE</button>':"")+RANGES.map(r=>`<button data-r="${r}" onclick="setRange('${r}')">${rlab(r)}</button>`).join("")+`<button class="ctype" onclick="toggleType()" aria-label="Chart type"></button>`;
 function updateRng(){["rng","rngF"].forEach(id=>{const el=document.getElementById(id);if(!el)return;
  el.querySelectorAll("[data-r]").forEach(b=>b.classList.toggle("on",b.dataset.r==CH.range));
  el.querySelector(".ctype").innerHTML=CH.type=="line"?IC_CNDL:IC_LINE})}
@@ -959,6 +966,7 @@ const pnum=n=>num(n,sel&&P[sel]&&P[sel].cur=="$"?"en-US":"en-IN");
 function drawChart(sfx){
  if(document.getElementById("cvP"))drawPro();sfx=sfx||"";if(!sfx&&document.getElementById("cvF"))drawChart("F");
  const cv=document.getElementById("cv"+sfx);if(!cv||!sel)return;
+ if(CH.range=="LIVE"){const l0=document.getElementById("cld"+sfx),t0=document.getElementById("ctip"+sfx);if(l0)l0.style.display="none";if(t0)t0.innerHTML="";tkDraw(cv,sel,P[sel].open);return}
  const W=cv.clientWidth||340,H=cv.clientHeight||316,dpr=window.devicePixelRatio||1;
  if(cv.width!=Math.round(W*dpr)||cv.height!=Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
@@ -996,13 +1004,13 @@ function drawChart(sfx){
   if(tip){
    if(candle){const b=bk[sc];tip.innerHTML=`<span>O <b>${pnum(b.o)}</b> H <b>${pnum(b.h)}</b> L <b>${pnum(b.l)}</b> C <b>${pnum(b.c)}</b></span><span>${fdate(b.t)}</span>`}
    else tip.innerHTML=`<b>${(P[sel].cur||"")+pnum(d.c[sc])}</b><span>${fdate(d.t[sc])}</span>`}}}
-function scrubAt(e){const d=CH.data;if(!d)return;const cv=e.currentTarget,r=cv.getBoundingClientRect(),N=CH.type=="candle"&&cv._bk?cv._bk.length:d.c.length,pad=CH.type=="candle"?4:6;
+function scrubAt(e){if(CH.range=="LIVE"){const c=e.currentTarget;c._x=e.clientX-c.getBoundingClientRect().left;drawChart();return}const d=CH.data;if(!d)return;const cv=e.currentTarget,r=cv.getBoundingClientRect(),N=CH.type=="candle"&&cv._bk?cv._bk.length:d.c.length,pad=CH.type=="candle"?4:6;
  const x=(e.clientX-r.left-pad)/Math.max(1,r.width-2*pad);
  CH.scrub=Math.max(0,Math.min(N-1,CH.type=="candle"?Math.floor(x*N):Math.round(x*(N-1))));drawChart()}
 function wireCanvas(cv){cv.addEventListener("pointerdown",scrubAt);cv.addEventListener("pointermove",scrubAt);
- ["pointerup","pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,()=>{CH.scrub=-1;drawChart()}))}
+ ["pointerup","pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,()=>{CH.scrub=-1;cv._x=null;drawChart()}))}
 function chgLine(){const d=CH.data;
- if(CH.range=="1D"||!d)return `<span class="${cls(dlt(sel))}">${cfmt(sel)}</span><span class="dd">1D</span>`;
+ if(CH.range=="1D"||CH.range=="LIVE"||!d)return `<span class="${cls(dlt(sel))}">${cfmt(sel)}</span><span class="dd">1D</span>`;
  const p0=d.c[0],dl=d.c[d.c.length-1]-p0,pc=p0?dl/p0*100:0;
  return `<span class="${cls(dl)}">${dl>=0?"+":"-"}${pnum(Math.abs(dl))} (${Math.abs(pc).toFixed(2)}%)</span><span class="dd">${rlab(CH.range)}</span>`}
 
@@ -1075,6 +1083,76 @@ function updateSheet(){
  if(b._h!==html){b.innerHTML=html;b._h=html}
  drawChart();
  if(CH.range=="1D"&&apiBase()&&ysym(sel)&&!CH.loading&&Date.now()-CH.fetched>45000){CH.fetched=Date.now();loadChart(true)}}
+/* ---------- Live tick chart (index + option contract) ---------- */
+const TKS={},TKW={win:300},TC={};
+const tkBuf=k=>TKS[k]||(TKS[k]={t:[],p:[]});
+function tkPush(k,p,ts){if(!(p>0))return;const b=tkBuf(k),n=b.p.length;ts=ts||Date.now();
+ if(n&&b.p[n-1]===p&&ts-b.t[n-1]<15000)return;
+ b.t.push(ts);b.p.push(p);if(n>6000){b.t.splice(0,1500);b.p.splice(0,1500)}}
+const tkWl=()=>TKW.win>=60?TKW.win/60+"m":TKW.win+"s";
+function tkLbl(){const b=document.getElementById("tkwb");if(b)b.textContent="Last "+tkWl()}
+function tkCycle(){TKW.win={60:300,300:900,900:1800,1800:60}[TKW.win]||300;tkLbl()}
+const tkTime=t=>new Date(t).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function tkDraw(cv,k,ref){
+ const W=cv.clientWidth||340,H=cv.clientHeight||316,dpr=window.devicePixelRatio||1;
+ if(cv.width!=Math.round(W*dpr)||cv.height!=Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const b=tkBuf(k),n=b.p.length,col=chartCol();g.font="10px Roboto,system-ui,sans-serif";
+ if(n<2){g.fillStyle=col.mute;g.textAlign="center";g.fillText("Waiting for live ticks…",W/2,H/2);return}
+ const now=Date.now(),t1=now,t0=t1-TKW.win*1000,pL=6,pR=60,pT=16,pB=22;
+ let a=0;while(a<n-1&&b.t[a+1]<t0)a++;
+ let mx=-1e18,mn=1e18;for(let i=a;i<n;i++){mx=Math.max(mx,b.p[i]);mn=Math.min(mn,b.p[i])}
+ if(ref>0){mx=Math.max(mx,ref);mn=Math.min(mn,ref)}
+ const pad=(mx-mn||mx*.001)*.12;mx+=pad;mn-=pad;
+ const X=t=>pL+(t-t0)/(t1-t0)*(W-pL-pR),Y=v=>pT+(1-(v-mn)/(mx-mn))*(H-pT-pB);
+ const last=b.p[n-1],lc=last>=(ref>0?ref:b.p[a])?col.up:col.dn;
+ g.lineWidth=1;g.textAlign="left";
+ for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4,y=Y(v);g.strokeStyle=rgba(col.mute,.18);g.beginPath();g.moveTo(pL,y);g.lineTo(W-pR,y);g.stroke();g.fillStyle=col.mute;g.fillText(v.toFixed(2),W-pR+6,y+3)}
+ g.textAlign="center";for(let i=0;i<=3;i++){const t=t0+(t1-t0)*i/3;g.fillStyle=col.mute;g.fillText(tkTime(t),Math.min(W-pR-24,Math.max(pL+24,X(t))),H-6)}
+ if(ref>0){g.save();g.setLineDash([3,4]);g.strokeStyle=col.mute;g.beginPath();g.moveTo(pL,Y(ref));g.lineTo(W-pR,Y(ref));g.stroke();g.restore()}
+ const x0=X(Math.max(b.t[a],t0));
+ g.beginPath();g.moveTo(x0,Y(b.p[a]));
+ for(let i=a+1;i<n;i++){g.lineTo(X(b.t[i]),Y(b.p[i-1]));g.lineTo(X(b.t[i]),Y(b.p[i]))}
+ g.lineTo(X(t1),Y(last));g.lineJoin="round";g.strokeStyle=lc;g.lineWidth=1.6;g.stroke();
+ g.lineTo(X(t1),H-pB);g.lineTo(x0,H-pB);g.closePath();
+ const gr=g.createLinearGradient(0,pT,0,H-pB);gr.addColorStop(0,rgba(lc,.18));gr.addColorStop(1,rgba(lc,0));g.fillStyle=gr;g.fill();
+ if(n-a<160){g.fillStyle=lc;for(let i=a;i<n;i++)if(b.t[i]>=t0){g.beginPath();g.arc(X(b.t[i]),Y(b.p[i]),1.8,0,7);g.fill()}}
+ const ly=Y(last),lx=X(t1),pu=(now%1200)/1200;
+ g.strokeStyle=rgba(lc,1-pu);g.lineWidth=1.5;g.beginPath();g.arc(lx,ly,4+pu*8,0,7);g.stroke();
+ g.fillStyle=lc;g.beginPath();g.arc(lx,ly,4,0,7);g.fill();
+ const s=last.toFixed(2),tw=g.measureText(s).width+10;g.fillStyle=lc;g.fillRect(W-pR+2,ly-9,tw,18);g.fillStyle="#fff";g.textAlign="left";g.fillText(s,W-pR+7,ly+3.5);
+ if(cv._x!=null){const t=t0+(cv._x-pL)/(W-pL-pR)*(t1-t0);let j=a;for(let i=a;i<n;i++)if(b.t[i]<=t)j=i;
+  const x=X(Math.max(t0,b.t[j]));g.strokeStyle=col.mute;g.lineWidth=1;g.beginPath();g.moveTo(x,pT);g.lineTo(x,H-pB);g.stroke();
+  g.fillStyle=col.ink;g.textAlign="left";g.fillText(b.p[j].toFixed(2)+"  ·  "+tkTime(b.t[j]),pL+2,10)}}
+/* ticks are recorded from the live price feed; the 3 main indices are always recorded */
+setInterval(()=>{["NIFTY","BANKNIFTY","SENSEX"].forEach(i=>P[i]&&tkPush(i,P[i].ltp));if(sel&&P[sel])tkPush(sel,P[sel].ltp);
+ if(!document.hidden&&CH.range=="LIVE"&&sel&&document.getElementById("cv"))drawChart()},250);
+/* option contract tick chart */
+const ctKey=()=>`${CT.id}|${CT.exp}|${CT.k}|${CT.call?"C":"P"}`;
+function openCtChart(){
+ if(!CT.id)return;closeContract();TC.key=ctKey();document.querySelector(".sheet.tkc")?.remove();
+ const el=document.createElement("div");el.className="sheet tkc";
+ el.innerHTML=`<div class="tkh"><button class="bi" onclick="closeCtChart()" aria-label="Back">${IC_BACK}</button><div class="tkn"><b>${ctName(CT)}</b><span id="tkp"></span></div><button class="tkw" id="tkwb" onclick="tkCycle()"></button></div>
+ <div class="tkcw"><canvas id="cvT"></canvas></div>
+ <div class="csb"><button class="btn sell" onclick="soon()">Sell</button><button class="btn buy" onclick="closeCtChart();ctBuy()">Buy</button></div>`;
+ document.body.appendChild(el);
+ const cv=el.querySelector("#cvT"),mv=e=>{cv._x=e.clientX-cv.getBoundingClientRect().left},up=()=>{cv._x=null};
+ cv.addEventListener("pointerdown",mv);cv.addEventListener("pointermove",mv);["pointerup","pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,up));
+ tkLbl();clearInterval(TC.t);clearInterval(TC.p);TC.t=setInterval(ctTick,250);TC.p=setInterval(ctPoll,1000);ctTick();ctPoll()}
+function closeCtChart(){clearInterval(TC.t);clearInterval(TC.p);document.querySelector(".sheet.tkc")?.remove()}
+function ctTick(){
+ const el=document.querySelector(".sheet.tkc");if(!el){clearInterval(TC.t);clearInterval(TC.p);return}
+ const q=ctQuote(CT);tkPush(TC.key,q.ltp);
+ const h=`₹ ${num(q.ltp)} <span class="${cls(q.pc)}">${ctChg(q)}</span>`,e=el.querySelector("#tkp");if(e._h!==h){e.innerHTML=h;e._h=h}
+ tkDraw(el.querySelector("#cvT"),TC.key,q.ltp/(1+q.pc/100))}
+async function ctPoll(){
+ if(TC.b||!CT.ik||!apiBase()||document.hidden||!document.querySelector(".sheet.tkc")||!mktState(CT.id).open)return;TC.b=1;
+ try{const j=await apiGet("/oltp?k="+encodeURIComponent(CT.ik),3000),t=j&&j.q&&j.q[CT.ik];
+  if(t&&t.p>0){const pc=t.cp>0?(t.p/t.cp-1)*100:(CT.last?CT.last.pc:0);CT.last={ltp:t.p,pc};
+   const r=OC.id==CT.id&&OC.data?ocRows().find(x=>x.k==CT.k):null,sd=r&&(CT.call?r.c:r.p);if(sd){sd.ltp=t.p;sd.pc=pc}
+   tkPush(TC.key,t.p)}}
+ catch(e){}finally{TC.b=0}}
+
 /* ---------- Pro chart (full screen, F&O style) ---------- */
 const PC={n:70,off:0,tf:"5m",sc:0,side:"call",view:"idx",k:0,lots:1,x:-1,tfm:0,keep:0,ptr:new Map()};
 try{PC.sc=+localStorage.getItem("abhyas_scalper")||0}catch(e){}
@@ -1360,7 +1438,7 @@ const CT={},OR={qs:"",qty:0,lot:1,prod:"D"};
 const ctName=c=>`${c.id} ${fexp(c.exp)} ${fk(c.k)} ${c.call?"Call":"Put"}`;
 function ctQuote(c){
  const r=OC.id==c.id&&OC.data?ocRows().find(x=>x.k==c.k):null;
- if(r){const q=c.call?r.c:r.p;c.last={ltp:q.ltp,pc:q.pc}}
+ if(r){const q=c.call?r.c:r.p;c.last={ltp:q.ltp,pc:q.pc};if(q.ik)c.ik=q.ik}
  return c.last||{ltp:0,pc:0}}
 const ctPc=q=>`${q.pc>=0?"+":"-"}${Math.abs(q.pc).toFixed(2)}%`;
 function ctChg(q){const d=1+q.pc/100,a=q.ltp-(d>0?q.ltp/d:q.ltp);return `${a>=0?"+":"-"}${num(Math.abs(a))} (${ctPc(q)})`}
@@ -1373,7 +1451,7 @@ function openContract(id,exp,k,call){
  const m=document.createElement("div");m.className="cs";
  m.innerHTML=`<div class="csd" onclick="closeContract()"></div><div class="csp">
  <div class="csc" onclick="soon()"><div class="csn"><span>${ctName(CT)}</span>${chv}</div><div class="csq"><b id="csp"></b><span id="csh"></span></div></div>
- <button class="csr" onclick="soon()">${IC_CNDL}<span>${ctName(CT)} Chart</span></button>
+ <button class="csr" onclick="openCtChart()">${IC_CNDL}<span>${ctName(CT)} Chart</span></button>
  <button class="csr" onclick="ctUnderChart()">${IC_CNDL}<span>${id} Chart</span></button>
  <div class="csb"><button class="btn sell" onclick="soon()">Sell</button><button class="btn buy" onclick="ctBuy()">Buy</button></div></div>`;
  document.body.appendChild(m);csUpd()}
