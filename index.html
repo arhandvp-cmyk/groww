@@ -934,7 +934,7 @@ async function loadChart(silent){
  if(!(P[id].ltp>0)&&d.c.length){P[id].ltp=d.c[d.c.length-1];P[id].open=d.pc||d.c[0]}
  CH.data=d;CH.loading=false;CH.fetched=Date.now();updateSheet()}
 function syncLast(){const d=CH.data;if(!d||!["1D","5D","M1","M2","M5"].includes(CH.range)||!sel)return;const n=d.c.length-1,p=P[sel].ltp;d.c[n]=p;d.h[n]=Math.max(d.h[n],p);d.l[n]=Math.min(d.l[n],p)}
-function setRange(r){if(r=="LIVE"&&CH.range=="LIVE"){tkCycle();toast("Showing last "+tkWl())}CH.range=r;CH.scrub=-1;updateRng();loadChart()}
+function setRange(r){if(r=="LIVE"&&CH.range=="LIVE"){tkCycle();toast("Showing last "+tkWl())}CH.range=r;CH.scrub=-1;updateRng();if(r=="LIVE")tkIdx();loadChart()}
 function toggleType(){CH.type=CH.type=="line"?"candle":"line";CH.scrub=-1;updateRng();updateSheet()}
 const IC_LINE='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16l4.5-6 3.5 3 3.5-6 3 2.5 3-5"/></svg>';
 const IC_BRUSH='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4L9.5 18.5 5 19.5l1-4.5z"/><path d="M12.5 7.5l4 4"/><path d="M3 21.5c2.5-1.2 5 1.2 7.5 0"/></svg>';
@@ -1088,9 +1088,9 @@ const TKS={},TKW={win:300},TC={};
 const tkBuf=k=>TKS[k]||(TKS[k]={t:[],p:[]});
 function tkPush(k,p,ts){if(!(p>0))return;const b=tkBuf(k),n=b.p.length;ts=ts||Date.now();
  if(n&&b.p[n-1]===p&&ts-b.t[n-1]<15000)return;
- b.t.push(ts);b.p.push(p);if(n>6000){b.t.splice(0,1500);b.p.splice(0,1500)}}
+ b.t.push(ts);b.p.push(p);if(n>6000){b.t.splice(0,1500);b.p.splice(0,1500);b.s=Math.max(0,(b.s||0)-1500)}}
 const tkWl=()=>TKW.win>=60?TKW.win/60+"m":TKW.win+"s";
-function tkLbl(){const b=document.getElementById("tkwb");if(b)b.textContent="Last "+tkWl()}
+function tkLbl(){const b=document.getElementById("tkwb");if(b)b.textContent=TC.v=="c"?TC.m+"m":"Last "+tkWl();const v=document.getElementById("tkvb");if(v)v.textContent=TC.v=="c"?"Candle":"Tick"}
 function tkCycle(){TKW.win={60:300,300:900,900:1800,1800:60}[TKW.win]||300;tkLbl()}
 const tkTime=t=>new Date(t).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"});
 function tkDraw(cv,k,ref){
@@ -1099,8 +1099,9 @@ function tkDraw(cv,k,ref){
  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
  const b=tkBuf(k),n=b.p.length,col=chartCol();g.font="10px Roboto,system-ui,sans-serif";
  if(n<2){g.fillStyle=col.mute;g.textAlign="center";g.fillText("Waiting for live ticks…",W/2,H/2);return}
- const now=Date.now(),t1=now,t0=t1-TKW.win*1000,pL=6,pR=60,pT=16,pB=22;
- let a=0;while(a<n-1&&b.t[a+1]<t0)a++;
+ const now=Date.now(),t1=now,twin=t1-TKW.win*1000,pL=6,pR=60,pT=16,pB=22;
+ let a=0;while(a<n-1&&b.t[a+1]<twin)a++;
+ const t0=t1-Math.min(TKW.win*1000,Math.max(30000,t1-b.t[a]));
  let mx=-1e18,mn=1e18;for(let i=a;i<n;i++){mx=Math.max(mx,b.p[i]);mn=Math.min(mn,b.p[i])}
  if(ref>0){mx=Math.max(mx,ref);mn=Math.min(mn,ref)}
  const pad=(mx-mn||mx*.001)*.12;mx+=pad;mn-=pad;
@@ -1129,22 +1130,77 @@ setInterval(()=>{["NIFTY","BANKNIFTY","SENSEX"].forEach(i=>P[i]&&tkPush(i,P[i].l
  if(!document.hidden&&CH.range=="LIVE"&&sel&&document.getElementById("cv"))drawChart()},250);
 /* option contract tick chart */
 const ctKey=()=>`${CT.id}|${CT.exp}|${CT.k}|${CT.call?"C":"P"}`;
+/* history -> pre-fill (seeded points are kept in front, b.s = how many) */
+function tkSeed(k,h){
+ if(!h||!h.t||!h.t.length)return;const b=tkBuf(k),s=b.s||0,lt=b.t.slice(s),lp=b.p.slice(s),first=lt.length?lt[0]:Infinity,pt=[],pp=[];
+ for(let i=Math.max(0,h.t.length-700);i<h.t.length;i++){const a=h.t[i]*1000;if(a+59000>=first)break;pt.push(a,a+59000);pp.push(h.o[i],h.c[i])}
+ b.t=pt.concat(lt);b.p=pp.concat(lp);b.s=pt.length}
+async function tkIdx(){const id=sel,y=id&&ysym(id);if(!y||!apiBase())return;
+ try{const j=await apiGet("/chart?s="+encodeURIComponent(y)+"&r=M1",10000);if(j&&j.t&&j.t.length)tkSeed(id,j)}catch(e){}}
+function ctHist(){if(!CT.ik||!apiBase()||!document.querySelector(".sheet.tkc"))return;
+ return apiGet("/ohlc?k="+encodeURIComponent(CT.ik),15000).then(j=>{
+  if(j&&j.t&&j.t.length&&document.querySelector(".sheet.tkc")){TC.h=j;tkSeed(TC.key,j);if(!TC.man)TC.v="c";tkLbl()}}).catch(()=>{})}
+function ctSeries(){
+ const H=TC.h,o={t:[],o:[],h:[],l:[],c:[]};
+ if(H)for(let i=Math.max(0,H.t.length-1500);i<H.t.length;i++){o.t.push(H.t[i]);o.o.push(H.o[i]);o.h.push(H.h[i]);o.l.push(H.l[i]);o.c.push(H.c[i])}
+ const b=tkBuf(TC.key);
+ for(let i=b.s||0;i<b.t.length;i++){const m=Math.floor(b.t[i]/6e4)*60,p=b.p[i],n=o.t.length-1;
+  if(n>=0&&o.t[n]==m){o.h[n]=Math.max(o.h[n],p);o.l[n]=Math.min(o.l[n],p);o.c[n]=p}
+  else if(n<0||m>o.t[n]){o.t.push(m);o.o.push(n>=0?o.c[n]:p);o.h.push(p);o.l.push(p);o.c.push(p)}}
+ if(TC.m<=1)return o;
+ const k=TC.m*60,a={t:[],o:[],h:[],l:[],c:[]};
+ o.t.forEach((t,i)=>{const m=Math.floor(t/k)*k,n=a.t.length-1;
+  if(n>=0&&a.t[n]==m){a.h[n]=Math.max(a.h[n],o.h[i]);a.l[n]=Math.min(a.l[n],o.l[i]);a.c[n]=o.c[i]}
+  else{a.t.push(m);a.o.push(o.o[i]);a.h.push(o.h[i]);a.l.push(o.l[i]);a.c.push(o.c[i])}});
+ return a}
+function ctCandles(cv,d){
+ const W=cv.clientWidth||340,H=cv.clientHeight||316,dpr=window.devicePixelRatio||1;
+ if(cv.width!=Math.round(W*dpr)||cv.height!=Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const n=d.t.length,col=chartCol();g.font="10px Roboto,system-ui,sans-serif";
+ if(n<1){g.fillStyle=col.mute;g.textAlign="center";g.fillText("Waiting for data…",W/2,H/2);return}
+ const pL=6,pR=60,pT=16,pB=22,slot=9,vis=Math.max(8,Math.floor((W-pL-pR)/slot));
+ TC.off=Math.max(0,Math.min(Math.max(0,n-8),TC.off||0));
+ const e=n-TC.off,s0=Math.max(0,e-vis);let mx=-1e18,mn=1e18;
+ for(let i=s0;i<e;i++){mx=Math.max(mx,d.h[i]);mn=Math.min(mn,d.l[i])}
+ const pad=(mx-mn||mx*.001)*.1;mx+=pad;mn-=pad;
+ const X=i=>W-pR-slot/2-(e-1-i)*slot,Y=v=>pT+(1-(v-mn)/(mx-mn))*(H-pT-pB);
+ g.lineWidth=1;g.textAlign="left";
+ for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4,y=Y(v);g.strokeStyle=rgba(col.mute,.18);g.beginPath();g.moveTo(pL,y);g.lineTo(W-pR,y);g.stroke();g.fillStyle=col.mute;g.fillText(v.toFixed(2),W-pR+6,y+3)}
+ g.textAlign="center";const cnt=e-s0;
+ for(let j=0;j<=3;j++){const i=s0+Math.round((cnt-1)*j/3);g.fillStyle=col.mute;g.fillText(tkTime(d.t[i]*1000).slice(0,5),Math.min(W-pR-18,Math.max(pL+18,X(i))),H-6)}
+ for(let i=s0;i<e;i++){const up=d.c[i]>=d.o[i],c=up?col.up:col.dn,x=X(i);g.strokeStyle=c;g.fillStyle=c;
+  g.beginPath();g.moveTo(x,Y(d.h[i]));g.lineTo(x,Y(d.l[i]));g.stroke();
+  const y1=Y(Math.max(d.o[i],d.c[i])),y2=Y(Math.min(d.o[i],d.c[i]));g.fillRect(x-3,y1,6,Math.max(1.5,y2-y1))}
+ const last=d.c[n-1],ly=Y(last),lc=last>=d.o[n-1]?col.up:col.dn;
+ if(TC.off==0){g.save();g.setLineDash([4,4]);g.strokeStyle=lc;g.beginPath();g.moveTo(pL,ly);g.lineTo(W-pR,ly);g.stroke();g.restore();
+  const s=last.toFixed(2),tw=g.measureText(s).width+10;g.fillStyle=lc;g.fillRect(W-pR+2,ly-9,tw,18);g.fillStyle="#fff";g.textAlign="left";g.fillText(s,W-pR+7,ly+3.5)}
+ if(cv._x!=null){const i=Math.max(s0,Math.min(e-1,e-1-Math.round((W-pR-slot/2-cv._x)/slot))),x=X(i);
+  g.strokeStyle=col.mute;g.beginPath();g.moveTo(x,pT);g.lineTo(x,H-pB);g.stroke();g.fillStyle=col.ink;g.textAlign="left";
+  g.fillText(`O ${d.o[i].toFixed(2)}  H ${d.h[i].toFixed(2)}  L ${d.l[i].toFixed(2)}  C ${d.c[i].toFixed(2)}  ${tkTime(d.t[i]*1000).slice(0,5)}`,pL+2,10)}}
+function ctView(){TC.v=TC.v=="c"?"t":"c";TC.man=1;TC.off=0;TC.cx=null;tkLbl()}
+function ctWin(){if(TC.v=="c"){TC.m={1:3,3:5,5:15,15:1}[TC.m]||1;TC.off=0;tkLbl()}else tkCycle()}
 function openCtChart(){
- if(!CT.id)return;closeContract();TC.key=ctKey();document.querySelector(".sheet.tkc")?.remove();
+ if(!CT.id)return;closeContract();TC.key=ctKey();TC.v="t";TC.man=0;TC.m=1;TC.off=0;TC.h=null;document.querySelector(".sheet.tkc")?.remove();
  const el=document.createElement("div");el.className="sheet tkc";
- el.innerHTML=`<div class="tkh"><button class="bi" onclick="closeCtChart()" aria-label="Back">${IC_BACK}</button><div class="tkn"><b>${ctName(CT)}</b><span id="tkp"></span></div><button class="tkw" id="tkwb" onclick="tkCycle()"></button></div>
+ el.innerHTML=`<div class="tkh"><button class="bi" onclick="closeCtChart()" aria-label="Back">${IC_BACK}</button><div class="tkn"><b>${ctName(CT)}</b><span id="tkp"></span></div><button class="tkw" id="tkvb" onclick="ctView()"></button><button class="tkw" id="tkwb" onclick="ctWin()"></button></div>
  <div class="tkcw"><canvas id="cvT"></canvas></div>
  <div class="csb"><button class="btn sell" onclick="soon()">Sell</button><button class="btn buy" onclick="closeCtChart();ctBuy()">Buy</button></div>`;
  document.body.appendChild(el);
- const cv=el.querySelector("#cvT"),mv=e=>{cv._x=e.clientX-cv.getBoundingClientRect().left},up=()=>{cv._x=null};
- cv.addEventListener("pointerdown",mv);cv.addEventListener("pointermove",mv);["pointerup","pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,up));
- tkLbl();clearInterval(TC.t);clearInterval(TC.p);TC.t=setInterval(ctTick,250);TC.p=setInterval(ctPoll,1000);ctTick();ctPoll()}
-function closeCtChart(){clearInterval(TC.t);clearInterval(TC.p);document.querySelector(".sheet.tkc")?.remove()}
+ const cv=el.querySelector("#cvT"),lf=()=>cv.getBoundingClientRect().left;let dn=null;
+ cv.addEventListener("pointerdown",e=>{dn={x:e.clientX,o:TC.off||0,mv:0};if(TC.v!="c")cv._x=e.clientX-lf()});
+ cv.addEventListener("pointermove",e=>{if(!dn)return;if(TC.v!="c"){cv._x=e.clientX-lf();return}
+  const dx=e.clientX-dn.x;if(Math.abs(dx)>6)dn.mv=1;if(dn.mv)TC.off=Math.max(0,dn.o+Math.round(dx/9))});
+ cv.addEventListener("pointerup",e=>{if(dn&&TC.v=="c"&&!dn.mv)cv._x=cv._x==null?e.clientX-lf():null;if(TC.v!="c")cv._x=null;dn=null});
+ ["pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,()=>{dn=null;if(TC.v!="c")cv._x=null}));
+ tkLbl();clearInterval(TC.t);clearInterval(TC.p);clearInterval(TC.hp);
+ TC.t=setInterval(ctTick,250);TC.p=setInterval(ctPoll,1000);TC.hp=setInterval(ctHist,20000);ctTick();ctPoll();ctHist()}
+function closeCtChart(){clearInterval(TC.t);clearInterval(TC.p);clearInterval(TC.hp);document.querySelector(".sheet.tkc")?.remove()}
 function ctTick(){
- const el=document.querySelector(".sheet.tkc");if(!el){clearInterval(TC.t);clearInterval(TC.p);return}
- const q=ctQuote(CT);tkPush(TC.key,q.ltp);
+ const el=document.querySelector(".sheet.tkc");if(!el){clearInterval(TC.t);clearInterval(TC.p);clearInterval(TC.hp);return}
+ const q=ctQuote(CT);if(CT.ik||(OC.id==CT.id&&OC.data&&OC.data.src!="sim"))tkPush(TC.key,q.ltp);
  const h=`₹ ${num(q.ltp)} <span class="${cls(q.pc)}">${ctChg(q)}</span>`,e=el.querySelector("#tkp");if(e._h!==h){e.innerHTML=h;e._h=h}
- tkDraw(el.querySelector("#cvT"),TC.key,q.ltp/(1+q.pc/100))}
+ const cv=el.querySelector("#cvT");if(TC.v=="c")ctCandles(cv,ctSeries());else tkDraw(cv,TC.key,q.ltp/(1+q.pc/100))}
 async function ctPoll(){
  if(TC.b||!CT.ik||!apiBase()||document.hidden||!document.querySelector(".sheet.tkc")||!mktState(CT.id).open)return;TC.b=1;
  try{const j=await apiGet("/oltp?k="+encodeURIComponent(CT.ik),3000),t=j&&j.q&&j.q[CT.ik];
