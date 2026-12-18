@@ -499,6 +499,16 @@ html,body{overscroll-behavior-y:none}
 .tkw{height:26px;padding:0 11px;border:1px solid var(--ink);border-radius:13px;background:var(--soft);color:var(--ink);font-size:11px;font-weight:500;margin-right:6px}
 .tkcw{position:relative;flex:1;min-height:0;margin-top:8px}.tkcw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .sheet.tkc .csb{margin:0;padding:12px 14.5px calc(16px + env(safe-area-inset-bottom))}
+
+/* chart trading: SL/TGT drag, P&L, exit */
+.sheet.pc .pbn{position:relative}
+.pbp{position:absolute;right:15px;top:14px;text-align:right;font-weight:600;font-size:13.5px}.pbp small{display:block;color:var(--blue);font-weight:500;font-size:12px;margin-top:2px}
+.sheet.pc .pbg .sl{border:0;background:var(--dn);color:#fff;font-weight:600}.sheet.pc .pbg .sl:disabled{background:var(--soft);color:var(--mute)}
+.sheet.pc .pbg .cn{border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500}
+.sheet.pc .pbg .cf{border:0;background:var(--up);color:#fff;font-weight:600}.sheet.pc .pbg .cf:disabled{background:var(--soft);color:var(--mute)}
+.toast.t2{background:#1b2230;border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;text-align:left;min-width:260px}
+.toast.t2 i{width:34px;height:34px;border-radius:50%;background:var(--up);display:grid;place-items:center;flex:none}
+.toast.t2 b{display:block;font-size:14px}.toast.t2 span{font-size:12.5px;opacity:.85}
 </style>
 </head>
 <body>
@@ -1247,11 +1257,11 @@ function pcQty(d){PC.lots=Math.max(1,PC.lots+d);pcTick()}
 function pcOpen(call){if(!OC.data)return;openContract(PC.id,OC.data.exp,PC.k,call)}
 function pcQ(){if(!PC.fno||!OC.data||!PC.k)return null;const r=ocRows().find(x=>x.k==PC.k);return r?(PC.side=="put"?r.p:r.c):null}
 function pcBuy(){
- const q=pcQ();if(!q||!(q.ltp>0))return toast("Price is not available yet. Try again in a moment.");
+ const t0=performance.now(),q=pcQ();if(!q||!(q.ltp>0))return toast("Price is not available yet. Try again in a moment.");
  const m=mktState(PC.id);if(!m.open)return toast(m.why);
  const n=PC.lots*(LOTS[PC.id]||1);if(q.ltp*n>st.cash)return openAddMoney();
  Object.assign(CT,{id:PC.id,exp:OC.data.exp,k:PC.k,call:PC.side=="call",last:{ltp:q.ltp,pc:q.pc},ik:q.ik||null});
- PC.keep=1;try{fpBuy(q.ltp,n)}finally{PC.keep=0}
+ PC.dt=(performance.now()-t0)/1e3;PC.keep=1;try{fpBuy(q.ltp,n)}finally{PC.keep=0}
  OC.id=PC.id;pcTick()}
 /* real option-contract candles for the Pro chart (history from /ohlc + live ticks) */
 const PH={};
@@ -1282,6 +1292,40 @@ function pcSeries(view=PC.view){
  b=q&&q.ltp>0?q.ltp/Math.max(.01,f(P[PC.id].ltp,Date.now()/1000)):1,o=[],h=[],l=[],c=[];
  for(let i=0;i<d.c.length;i++){const t=d.t[i],a=b*f(d.o[i],t),z=b*f(d.c[i],t),x=b*f(call?d.h[i]:d.l[i],t),y=b*f(call?d.l[i]:d.h[i],t);o.push(a);c.push(z);h.push(Math.max(a,z,x,y));l.push(Math.min(a,z,x,y))}
  return{t:d.t,o,h,l,c,opt:1}}
+function pcPos(){if(!PC.fno||!OC.data||!PC.k)return null;return st.fp[fpKey({id:PC.id,exp:OC.data.exp,k:PC.k,call:PC.side=="call"})]||null}
+function pcSeOpen(){const p=pcPos();if(!p)return;PC.se={tg:p.tg||null,sl:p.sl||null};PC.x=-1;pcTick()}
+function pcSeX(){PC.se=null;pcTick()}
+function pcSeOk(){const p=pcPos(),e=PC.se;if(!p||!e||e.tg==null&&e.sl==null)return;
+ if(e.tg!=null&&e.tg<=p.ltp)return toast("Target must be above the current price ₹"+num(p.ltp));
+ if(e.sl!=null&&e.sl>=p.ltp)return toast("Stoploss must be below the current price ₹"+num(p.ltp));
+ if(e.tg!=null)p.tg=+e.tg.toFixed(2);if(e.sl!=null)p.sl=+e.sl.toFixed(2);save();PC.se=null;
+ toast2("SL/TGT order placed",fpName(p)+" · "+p.q+" / "+p.q+" qty placed.");pcTick()}
+function pcSeDrag(cv,e,k){const m=cv._m,p=pcPos();if(!m||!p)return;const b=cv.getBoundingClientRect();
+ let v=m.mn+(1-(e.clientY-b.top-m.pT)/m.ph)*(m.mx-m.mn);const l=p.ltp,t=Math.max(.05,l*.002);
+ v=k=="tg"?Math.max(l+t,v):Math.min(l-t,Math.max(.05,v));PC.se[k]=+v.toFixed(2);pcTick()}
+function pcOvHit(cv,e,drag){const h=cv._h;if(!h)return null;const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+ return h.find(r=>(drag?r.k!="btn":r.k=="btn")&&x>=r.x-6&&x<=r.x+r.w+6&&y>=r.y-8&&y<=r.y+r.h+8)||null}
+function pcOv(g,cv,Y,pR,W,p){
+ const cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue("--bg").trim()||"#fff",col=chartCol(),H=cv.clientHeight,lo=28,hi=H-34,
+ cl=y=>Math.max(lo,Math.min(hi,y)),se=PC.se,hit=[],F="600 11px Roboto,system-ui,sans-serif",blue="#5669ff";
+ const tag=(y,t,bgc,fg,bd)=>{g.fillStyle=bgc;g.beginPath();g.roundRect?g.roundRect(pR,y-10,W-pR,20,[4,0,0,4]):g.rect(pR,y-10,W-pR,20);g.fill();if(bd){g.strokeStyle=bd;g.lineWidth=1;g.setLineDash([]);g.stroke()}g.fillStyle=fg;g.textAlign="center";g.font=F;g.fillText(t,pR+(W-pR)/2,y)};
+ const ln=(y,c)=>{g.setLineDash([3,3]);g.strokeStyle=c;g.lineWidth=1;g.beginPath();g.moveTo(0,y);g.lineTo(pR,y);g.stroke();g.setLineDash([])};
+ const pill=(y,segs,k,dash)=>{g.font="500 11.5px Roboto,system-ui,sans-serif";g.textAlign="left";const w=segs.reduce((a,z)=>a+g.measureText(z[0]).width,0)+18,h=24,x=8;
+  g.fillStyle=bg;g.strokeStyle=dash?col.mute:col.ink;g.lineWidth=1;g.setLineDash(dash?[3,3]:[]);g.beginPath();g.roundRect?g.roundRect(x,y-h/2,w,h,8):g.rect(x,y-h/2,w,h);g.fill();g.stroke();g.setLineDash([]);
+  let cx=x+9;for(const[t,c]of segs){g.fillStyle=c;g.fillText(t,cx,y);cx+=g.measureText(t).width}hit.push({k,x,y:y-h/2,w,h});return w};
+ const ay=cl(Y(p.avg)),gn=fpPnl(p),pt=[["+"+p.q+" ",blue],[(gn<0?"-":"+")+"₹"+num(Math.abs(gn)),gn<0?col.dn:col.up]];
+ g.save();g.textBaseline="middle";
+ const zone=(y,c)=>{g.fillStyle=rgba(c,.16);g.fillRect(0,Math.min(ay,y),pR,Math.abs(y-ay))};
+ const lvl=(k,v)=>{const c=k=="tg"?col.up:col.dn,y=cl(Y(v));if(se)zone(y,c);ln(y,c);tag(y,pf(v),se?c:bg,se?"#fff":c,se?null:c);
+  const lab=se?[["⠿ ",col.mute],[k=="tg"?"Set TGT":"SL",c],[" +"+p.q,blue]]:[[k=="tg"?"TGT":"SL",c],[" +"+p.q,blue]];pill(y,lab,k,0)};
+ ln(ay,col.ink);tag(ay,pf(p.avg),"#111","#fff");
+ if(se){for(const k of["tg","sl"]){if(se[k]!=null)lvl(k,se[k]);else pill(cl(ay+(k=="tg"?-70:70)),[["⠿ ",col.mute],["Drag to set "+(k=="tg"?"TGT":"SL"),col.ink]],k,1)}
+  pill(ay,pt,"x",0);hit.pop()}
+ else{if(p.tg)lvl("tg",p.tg);if(p.sl)lvl("sl",p.sl);hit.length=0;
+  let x0=0;if(!p.tg&&!p.sl){g.font="500 11.5px Roboto,system-ui,sans-serif";const t="SL/TGT",w=g.measureText(t).width+20;g.fillStyle=bg;g.strokeStyle=col.line;g.beginPath();g.roundRect?g.roundRect(8,ay-12,w,24,8):g.rect(8,ay-12,w,24);g.fill();g.stroke();g.fillStyle=col.ink;g.textAlign="left";g.fillText(t,18,ay);x0=w+6}
+  const w=(()=>{g.font="500 11.5px Roboto,system-ui,sans-serif";return pt.reduce((a,z)=>a+g.measureText(z[0]).width,0)+18})();
+  g.save();g.translate(x0,0);pill(ay,pt,"btn",0);g.restore();hit.length=0;hit.push({k:"btn",x:0,y:ay-12,w:x0+w+8,h:24})}
+ cv._h=hit;g.restore()}
 function pcSell(){if(!PC.fno||!OC.data||!PC.k)return;const k=fpKey({id:PC.id,exp:OC.data.exp,k:PC.k,call:PC.side=="call"}),p=st.fp[k];if(!p)return toast("No open position in this contract");const n=Math.min(PC.lots*(LOTS[PC.id]||1),p.q);PC.keep=1;try{fpExit(k,n)}finally{PC.keep=0}OC.id=PC.id;pcTick()}
 function pcTick(){
  const el=document.querySelector(".sheet.pc");if(!el){clearInterval(PC.t);return}
@@ -1306,11 +1350,14 @@ function pcTick(){
   ov=PC.split?"":PC.sc?`<div class="seg">${[["call","Call"],["idx",o.k=="ix"?"Index":"Stock"],["put","Put"]].map(([v,t])=>`<button class="${PC.view==v?"on":""}" onclick="pcView('${v}')">${t}</button>`).join("")}</div>`
    :`<small>${fexp(ex)} • ${fk(PC.k)}</small><div class="r"><button class="pcl" onclick="pcOpen(1)">Call</button><button class="pu" onclick="pcOpen(0)">Put</button></div>`;
   const RF='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v4.6h-4.6"/></svg>',
-  inr=x=>Math.round(x).toLocaleString("en-IN");
-  if(PC.sc&&qq)bt+='<div class="pbn"><div class="pbc" onclick="openChain(PC.id)">'+id+' '+fexp(ex)+' '+fk(PC.k)+' '+(PC.side=="put"?"Put":"Call")+IC_DN+'</div><div class="pbm">Mkt '+pf(qq.ltp)+'</div>'
-   +'<div class="pbr"><span>Balance : ₹'+inr(st.cash)+'</span><span><u>To buy</u> ₹'+inr(req)+' <button class="rf" onclick="pcTick()" aria-label="Refresh">'+RF+'</button></span></div>'
+  inr0=x=>Math.round(x).toLocaleString("en-IN");
+  const pos=pcPos(),pg=pos?fpPnl(pos):0,se=PC.se;
+  if(PC.sc&&qq&&se)bt+='<div class="pbn"><div class="pbg"><button class="cn" onclick="pcSeX()">Cancel</button><button class="cf"'+(se.tg==null&&se.sl==null?' disabled':'')+' onclick="pcSeOk()">Confirm</button></div></div>';
+  else if(PC.sc&&qq)bt+='<div class="pbn"><div class="pbc" onclick="openChain(PC.id)">'+id+' '+fexp(ex)+' '+fk(PC.k)+' '+(PC.side=="put"?"Put":"Call")+IC_DN+'</div><div class="pbm">'+(pos?'Avg '+pf(pos.avg)+' · ':'')+'Mkt '+pf(qq.ltp)+'</div>'
+   +(pos?'<div class="pbp '+cls(pg)+'">'+inr(pg)+'<small>+'+pos.q+(pos.sl||pos.tg?' · SL/TGT':'')+'</small></div>':'')
+   +'<div class="pbr"><span>Balance : ₹'+inr0(st.cash)+'</span><span><u>To buy</u> ₹'+inr0(req)+' <button class="rf" onclick="pcTick()" aria-label="Refresh">'+RF+'</button></span></div>'
    +'<div class="pbg"><button class="gb'+(low?' off" disabled':'"')+' onclick="pcBuy()">Buy</button><div class="stp"><button onclick="pcQty(-1)" aria-label="Decrease">'+IC_MIN+'</button><b>'+n+'</b><button onclick="pcQty(1)" aria-label="Increase">'+IC_PLS+'</button></div>'
-   +(low?'<button class="am2" onclick="openAddMoney()">Add money</button>':'<button class="sl" onclick="pcSell()">Sell</button>')+'</div></div>';
+   +(low&&!pos?'<button class="am2" onclick="openAddMoney()">Add money</button>':'<button class="sl"'+(pos?'':' disabled')+' onclick="pcSell()">Exit</button>')+'</div></div>';
   bt+=`<div class="pbb"><div>F&amp;O <b>₹${bal}</b></div><div class="pbs">${PC.sc?"":`<button class="chn" onclick="openChain(PC.id)">${IC.link.replace('width="16" height="16"','width="22" height="22"')}Chain</button>`}<button class="scp" onclick="pcScalp()">Scalper<i class="pcg ${PC.sc?"on":""}"></i></button></div></div>`}
  el.classList.toggle("sc",!!PC.sc);const qv="";const qb=el.querySelector("#qsb");if(qb._h!==qv){qb.innerHTML=qv;qb._h=qv}
  const oc=el.querySelector("#pcc");if(oc._h!==ov){oc.innerHTML=ov;oc._h=ov}
@@ -1356,6 +1403,7 @@ function drawOne(cid,view){
    if(w.k=="h"){g.moveTo(0,y2);g.lineTo(pR,y2)}else if(w.k=="t"){g.moveTo(x1,y1);g.lineTo(x2,y2)}else if(w.k=="r")g.rect(x1,y1,x2-x1,y2-y1);
    else for(const f of[0,.236,.382,.5,.618,.786,1]){const y=y2+(y1-y2)*f;g.moveTo(Math.min(x1,x2),y);g.lineTo(pR,y);g.fillText(String(f),Math.min(x1,x2),y-7)}
    g.stroke()}g.restore();g.textAlign="center"}
+ cv._h=null;if(d.opt&&cid==(PC.split?"cvO":"cvP")){const ps=pcPos();if(ps)pcOv(g,cv,Y,pR,W,ps)}
  const last=d.c[N-1],q=d.opt?pcQ():null,lc=(d.opt?(q?q.pc>=0:true):dlt(PC.id)>=0)?col.up:col.dn,ly=Math.max(pT-10,Math.min(H-BX-10,Y(last)));
  g.strokeStyle=lc;g.lineWidth=1;g.beginPath();g.moveTo(0,ly);g.lineTo(pR,ly);g.stroke();
  g.fillStyle=lc;g.beginPath();g.roundRect?g.roundRect(pR,ly-10,W-pR,20,[4,0,0,4]):g.rect(pR,ly-10,W-pR,20);g.fill();
@@ -1368,9 +1416,11 @@ function wirePro(cv){
  const M=PC.ptr;M.clear();let sx=0,sy=0,so=0,sv=0,sz=1,t0=0,mv=0,pd=0,pn=0,mode="",vert=false,lastTap=0;
  cv.addEventListener("pointerdown",e=>{PC.act=cv.id=="cvO"?"o":"p";document.querySelector(".sheet.pc")?.classList.toggle("ao",PC.act=="o");cv.setPointerCapture(e.pointerId);M.set(e.pointerId,e.clientX);
   if(M.size==1){sx=e.clientX;sy=e.clientY;so=PC.off;sv=cv._o||0;sz=cv._z||1;t0=Date.now();mv=0;vert=false;
-   mode=cv._m&&e.clientX-cv.getBoundingClientRect().left>cv._m.pR?"scale":"pan"}
+   mode=cv._m&&e.clientX-cv.getBoundingClientRect().left>cv._m.pR?"scale":"pan";
+   if(PC.se){const h=pcOvHit(cv,e,1);if(h){mode="se";PC.sd=h.k}}}
   else{const v=[...M.values()];pd=Math.abs(v[0]-v[1]);pn=PC.n;mode="pinch"}});
  cv.addEventListener("pointermove",e=>{if(!M.has(e.pointerId)||!cv._m)return;M.set(e.pointerId,e.clientX);
+  if(mode=="se"&&M.size==1){pcSeDrag(cv,e,PC.sd);return}
   if(M.size>1){const v=[...M.values()],dd=Math.abs(v[0]-v[1]);if(pd>20)PC.n=Math.max(20,Math.min(220,Math.round(pn*pd/Math.max(20,dd))));drawPro();return}
   if(mode=="pinch")return;
   const dx=e.clientX-sx,dy=e.clientY-sy;mv=Math.max(mv,Math.abs(dx),Math.abs(dy));if(mv<6)return;
@@ -1378,7 +1428,8 @@ function wirePro(cv){
   else{PC.off=Math.round(so+dx/cv._m.slot);if(Math.abs(dy)>24)vert=true;if(vert)cv._o=sv+dy/cv._m.ph}
   drawPro()});
  const up=e=>{if(!M.has(e.pointerId))return;M.delete(e.pointerId);
-  if(M.size||mv>=6||Date.now()-t0>=400||!cv._m||mode=="pinch")return;
+  if(M.size||mode=="se"||mv>=6||Date.now()-t0>=400||!cv._m||mode=="pinch")return;
+  if(!PC.se&&cv._h&&pcOvHit(cv,e,0)){pcSeOpen();return}
   if(mode=="scale"){if(Date.now()-lastTap<350){cv._z=1;cv._o=0;PC.off=0;drawPro()}lastTap=Date.now();return}
   if(PC.tool&&cv.id=="cvP")return pcPlace(cv,e);
   const m=cv._m,i=Math.round(m.end-1+3-(m.pR-(e.clientX-cv.getBoundingClientRect().left))/m.slot);PC.x=i>=m.s0&&i<Math.min(m.end,m.d.c.length)&&PC.x!=i?i:-1;pcTick()};
@@ -1581,7 +1632,7 @@ function ordGo(){
 const FQ={},FP={},inr=n=>(n<0?"-":"+")+"₹"+num(Math.abs(n)),fpKey=c=>`${c.id}|${c.exp}|${c.k}|${c.call?1:0}`,fpName=p=>`${p.id} ${fexp(p.exp)} ${fk(p.k)} ${p.call?"Call":"Put"}`,fpPnl=p=>(p.ltp-p.avg)*p.q;
 function fpBuy(px,n){const c={id:CT.id,exp:CT.exp,k:CT.k,call:CT.call},k=fpKey(c),p=st.fp[k],r=OC.id==CT.id&&OC.data?ocRows().find(x=>x.k==CT.k):null,ik=(r&&(CT.call?r.c:r.p).ik)||CT.ik||(p&&p.ik)||"";
  if(p){p.avg=(p.avg*p.q+px*n)/(p.q+n);p.q+=n;p.ltp=px;if(ik)p.ik=ik}else st.fp[k]=Object.assign({},c,{q:n,avg:px,ltp:px,sl:0,tg:0,ik});
- st.cash-=px*n;save();closeChain();toast("Bought "+n+" "+ctName(CT));if(!PC.keep)closePro();S.page="fno";S.sub.fno="Positions";S.fx=null;scrollTo(0,0);render()}
+ st.cash-=px*n;save();closeChain();if(PC.keep)toast2("Buy order executed","in "+Math.max(.01,PC.dt||0).toFixed(2)+" seconds ⚡");else toast("Bought "+n+" "+ctName(CT));if(!PC.keep)closePro();S.page="fno";S.sub.fno="Positions";S.fx=null;scrollTo(0,0);render()}
 function fpExit(k,n,why){const p=st.fp[k];if(!p)return;if(!why){const m=mktState(p.id);if(!m.open)return toast(m.why)}
  n=Math.min(n||p.q,p.q);st.cash+=p.ltp*n;{const T=new Date().toDateString(),i=st.fc.findIndex(z=>z.kk==k&&new Date(z.d).toDateString()==T),o=i>=0?st.fc.splice(i,1)[0]:null;st.fc.push({kk:k,n:fpName(p),id:p.id,exp:p.exp,k:p.k,call:p.call,ik:p.ik,q:(o?o.q:0)+n,avg:p.avg,x:p.ltp,ltp:p.ltp,pnl:(o?o.pnl:0)+(p.ltp-p.avg)*n,why:why=="SL"?"Stoploss":why||"Manual",d:Date.now()});if(st.fc.length>200)st.fc.shift()}
  p.q-=n;if(p.q<=0){delete st.fp[k];S.fx=null;S.fw=null}save();if(why)toast((why=="SL"?"Stoploss":"Target")+" triggered: "+fpName(p));render()}
@@ -1976,6 +2027,7 @@ function closeGr(){
 function grFill(b){const ta=document.getElementById("grin");ta.value=b.querySelector("span").textContent;ta.dispatchEvent(new Event("input"));ta.focus()}
 function grSend(){const ta=document.getElementById("grin");if(!ta||!ta.value.trim())return}
 function resetAll(b){if(confirm("Reset cash and clear all holdings and orders?")){st={cash:START,hold:{},orders:[],fp:{},fc:[]};save();UD.pic=null;UD.nopic=true;saveU();refreshPics();document.querySelectorAll(".sheet.prof,.sheet.bal,.sheet.stg,.sheet.acc,.sheet.pd").forEach(x=>x.remove());render()}}
+function toast2(t,sub){const e=document.createElement("div");e.className="toast t2";e.innerHTML='<i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i><div><b></b><span></span></div>';e.querySelector("b").textContent=t;e.querySelector("span").textContent=sub;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 
 /* ---------- Device approval lock ---------- */
