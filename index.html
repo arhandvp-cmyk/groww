@@ -555,32 +555,34 @@ html,body{overscroll-behavior-y:none}
 .rp .rpl>div+div{border-top:1px solid var(--line)}
 .rp .rpl>div svg{color:var(--mute)}
 /* ---------- F&O P&L report ---------- */
-.sheet.fpl{padding:0 0 60px;z-index:7}
-.fpl .ph{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:12px;height:calc(64px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 10px}
-.fpl .ph button{width:44px;height:44px;background:none;border:0;display:grid;place-items:center;color:var(--ink)}
-.fpl .ph b{flex:1;font-size:20px;font-weight:500}
-.fpl .pf{display:flex;gap:8px;padding:12px 15px 0}
-.fpl .pf button{display:flex;align-items:center;gap:10px;height:42px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);font-size:14px;font-weight:500}
-.fpl .pf svg{width:20px;height:20px}
-.fpl .pc{margin:22px 15px 0;border:1px solid var(--line);border-radius:20px;padding:22px 20px}
-.fpl .pk{font-size:12px;font-weight:600;letter-spacing:1.8px;color:var(--mute)}
-.fpl .pn{font-size:30px;font-weight:600;margin:8px 0 18px}
+.sheet.fpl{padding:0 0 50px;z-index:7;-webkit-user-select:none;user-select:none}
+.fpl .ph{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:8px;height:calc(54px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0 6px}
+.fpl .ph button{width:40px;height:40px;background:none;border:0;display:grid;place-items:center;color:var(--ink)}
+.fpl .ph button svg{width:22px;height:22px}
+.fpl .ph b{flex:1;font-size:17px;font-weight:500}
+.fpl .pf{display:flex;gap:7px;padding:8px 14px 0}
+.fpl .pf button{display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;border:1px solid var(--line);border-radius:20px;background:none;color:var(--ink);font-size:12.5px;font-weight:500}
+.fpl .pf svg{width:17px;height:17px}
+.fpl .pc{margin:16px 14px 0;border:1px solid var(--line);border-radius:17px;padding:16px 15px}
+.fpl .pk{font-size:10.5px;font-weight:600;letter-spacing:1.6px;color:var(--mute)}
+.fpl .pn{font-size:25px;font-weight:600;margin:6px 0 13px}
 .fpl .pd{border-top:1px dashed var(--line)}
-.fpl .pr{display:flex;justify-content:space-between;font-size:16px;padding:9px 0}
+.fpl .pr{display:flex;justify-content:space-between;font-size:13.5px;padding:7px 0}
 .fpl .pr span{color:var(--mute)}.fpl .pr b{font-weight:500;color:var(--ink)}
-.fpl .pdr{display:flex;align-items:center;justify-content:space-between;margin:18px 0 20px;font-size:15px;font-weight:500}
-.fpl .pdr button{background:none;border:0;color:var(--mute);width:36px;height:30px;display:grid;place-items:center;padding:0}
-.fpl .pdr button svg{width:18px;height:18px}.fpl .pdr button:disabled{opacity:.35}
-.fpl .pg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 9px;padding:0 4px}
-.fpl .pm{aspect-ratio:1/1;border:1px solid var(--line);border-radius:12px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0;color:var(--mute);opacity:.6}
-.fpl .pm span{font-size:12px;font-weight:600;letter-spacing:1.6px}
-.fpl .pm em{font-style:normal;font-size:13px;font-weight:600}
+.fpl .pdr{display:flex;align-items:center;justify-content:space-between;margin:13px 0 14px;font-size:13px;font-weight:500}
+.fpl .pdr button{background:none;border:0;color:var(--mute);width:32px;height:26px;display:grid;place-items:center;padding:0}
+.fpl .pdr button svg{width:16px;height:16px}.fpl .pdr button:disabled{opacity:.35}
+.fpl .pg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 7px;padding:0 2px}
+.fpl .pm{aspect-ratio:1/.92;border:1px solid var(--line);border-radius:10px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;color:var(--mute);opacity:.6}
+.fpl .pm span{font-size:10px;font-weight:600;letter-spacing:1.3px}
+.fpl .pm em{font-style:normal;font-size:11.5px;font-weight:600}
 .fpl .pm.has{opacity:1;color:var(--ink)}.fpl .pm.sel{border-color:var(--ink);border-width:1.5px}
-.fpl .pt{font-size:22px;font-weight:500;padding:34px 15px 8px}
-.fpl .po{display:flex;justify-content:space-between;gap:12px;padding:14px 15px;border-bottom:1px solid var(--line)}
-.fpl .po b{display:block;font-size:15px;font-weight:600}.fpl .po small{display:block;font-size:12.5px;color:var(--mute);margin-top:4px}
-.fpl .po>div:last-child{text-align:right;font-weight:600;font-size:15px}
-.fpl .pe{text-align:center;color:var(--mute);font-size:17px;padding:34px 0}
+.fpl .pt{font-size:18px;font-weight:500;padding:24px 14px 6px}
+.fpl .po{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);-webkit-touch-callout:none}
+.fpl .po b{display:block;font-size:13.5px;font-weight:600}.fpl .po small{display:block;font-size:11.5px;color:var(--mute);margin-top:3px}
+.fpl .po>div:last-child{text-align:right;font-weight:600;font-size:13.5px}
+.fpl .pb{padding:0 0 4px}.fpl .pb div{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0 4px 4px;color:var(--mute)}.fpl .pb div span:last-child{color:var(--ink)}
+.fpl .pe{text-align:center;color:var(--mute);font-size:14.5px;padding:28px 0}
 /* ---------- Account details (Groww-style) ---------- */
 .sheet.ad{padding:0 0 40px;z-index:7}
 .ad .adh{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:12px;height:calc(64px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 10px}
@@ -1450,7 +1452,7 @@ function pcBuy(){
  const n=PC.lots*(LOTS[PC.id]||1),pos0=pcPos();
  if(pos0&&pos0.q<0){const k0=fpKey({id:PC.id,exp:OC.data.exp,k:PC.k,call:PC.side=="call"});pos0.ltp=q.ltp;PC.keep=1;try{fpExit(k0,Math.min(n,-pos0.q))}finally{PC.keep=0}
   toast2("Buy order executed","in "+Math.max(.01,(performance.now()-t0)/1e3).toFixed(2)+" seconds ⚡");OC.id=PC.id;return pcTick()}
- if(q.ltp*n>st.cash)return openAddMoney();
+ if(q.ltp*n+fnoChg(q.ltp,n,"B",PC.id).total>st.cash)return openAddMoney();
  Object.assign(CT,{id:PC.id,exp:OC.data.exp,k:PC.k,call:PC.side=="call",last:{ltp:q.ltp,pc:q.pc},ik:q.ik||null});
  PC.dt=(performance.now()-t0)/1e3;PC.keep=1;try{fpBuy(q.ltp,n)}finally{PC.keep=0}
  OC.id=PC.id;pcTick()}
@@ -1544,10 +1546,10 @@ function pcSell(){
  const c={id:PC.id,exp:OC.data.exp,k:PC.k,call:PC.side=="call"},k=fpKey(c),p=st.fp[k],n=PC.lots*(LOTS[PC.id]||1),el=()=>Math.max(.01,(performance.now()-t0)/1e3).toFixed(2);
  if(p&&p.q>0){if(q&&q.ltp>0)p.ltp=q.ltp;PC.keep=1;try{fpExit(k,Math.min(n,p.q))}finally{PC.keep=0}toast2("Sell order executed","in "+el()+" seconds ⚡");OC.id=PC.id;return pcTick()}
  if(!q||!(q.ltp>0))return toast("Price is not available yet. Try again in a moment.");
- if(q.ltp*n>st.cash)return openAddMoney();
- const ik=(q.ik)||(p&&p.ik)||"";
- if(p){const a=Math.abs(p.q);p.avg=(p.avg*a+q.ltp*n)/(a+n);p.q-=n;p.ltp=q.ltp;if(ik)p.ik=ik}else st.fp[k]=Object.assign({},c,{q:-n,avg:q.ltp,ltp:q.ltp,sl:0,tg:0,ik});
- st.cash-=q.ltp*n;save();toast2("Sell order executed","in "+el()+" seconds ⚡");S.page="fno";S.sub.fno="Positions";S.fx=null;render();OC.id=PC.id;pcTick()}
+ if(q.ltp*n+fnoChg(q.ltp,n,"S",PC.id).total>st.cash)return openAddMoney();
+ const cs=fnoChg(q.ltp,n,"S",PC.id),ik=(q.ik)||(p&&p.ik)||"";
+ if(p){const a=Math.abs(p.q);p.avg=(p.avg*a+q.ltp*n)/(a+n);p.q-=n;p.ltp=q.ltp;p.cb=addCh(p.cb,cs);if(ik)p.ik=ik}else st.fp[k]=Object.assign({},c,{q:-n,avg:q.ltp,ltp:q.ltp,sl:0,tg:0,ik,cb:cs});
+ st.cash-=q.ltp*n+cs.total;save();toast2("Sell order executed","in "+el()+" seconds ⚡");S.page="fno";S.sub.fno="Positions";S.fx=null;render();OC.id=PC.id;pcTick()}
 function pcTick(){
  const el=document.querySelector(".sheet.pc");if(!el){clearInterval(PC.t);return}
  const id=PC.id,o=P[id];
@@ -1849,16 +1851,24 @@ function ordGo(){
  const q=ctQuote(CT),l=OR.lot,n=OR.qty;
  if(!(q.ltp>0))return toast("Price is not available yet. Try again in a moment.");
  if(!(n>0&&n%l==0))return toast(`Enter a quantity in multiples of ${l}.`);
- if(q.ltp*n>st.cash)return openAddMoney();
+ if(q.ltp*n+fnoChg(q.ltp,n,"B",CT.id).total>st.cash)return openAddMoney();
  fpBuy(q.ltp,n)}
+
+/* ---------- Groww F&O charges (equity options: Rs20/order brokerage, STT, exch, SEBI, IPFT, stamp, GST) ---------- */
+const CHF=["brk","stt","txn","sebi","ipft","stamp","gst","total"],r2=n=>Math.round((n+1e-9)*100)/100;
+function fnoChg(px,n,side,id){const t=px*n,bse=id=="SENSEX",brk=20,txn=r2(t*(bse?.0325:.03503)/100),sebi=r2(t*.0001/100),ipft=r2(t*.0005/100),gst=r2(.18*(brk+txn+sebi+ipft)),stt=side=="S"?r2(t*.15/100):0,stamp=side=="B"?r2(t*.003/100):0;return{brk,stt,txn,sebi,ipft,stamp,gst,total:r2(brk+stt+txn+sebi+ipft+stamp+gst)}}
+const addCh=(a,b)=>{const o={};CHF.forEach(f=>o[f]=r2((a&&a[f]||0)+(b&&b[f]||0)));return o};
+const scaleCh=(a,k)=>{const o={};CHF.forEach(f=>o[f]=r2((a&&a[f]||0)*k));return o};
+const legacyCh=x=>{const sg=(x.pnl*(x.x-x.avg))<0?-1:1,n=x.q||0;return addCh(fnoChg(x.avg,n,sg>0?"B":"S",x.id),fnoChg(x.x,n,sg>0?"S":"B",x.id))};
+const tradeCh=x=>x.cb||legacyCh(x);
 
 /* ---------- F&O positions (buy, SL/TGT, auto exit) ---------- */
 const FQ={},FP={},inr=n=>(n<0?"-":"+")+"₹"+num(Math.abs(n)),fpKey=c=>`${c.id}|${c.exp}|${c.k}|${c.call?1:0}`,fpName=p=>`${p.id} ${fexp(p.exp)} ${fk(p.k)} ${p.call?"Call":"Put"}`,fpPnl=p=>(p.ltp-p.avg)*p.q;
 function fpBuy(px,n){const c={id:CT.id,exp:CT.exp,k:CT.k,call:CT.call},k=fpKey(c),p=st.fp[k],r=OC.id==CT.id&&OC.data?ocRows().find(x=>x.k==CT.k):null,ik=(r&&(CT.call?r.c:r.p).ik)||CT.ik||(p&&p.ik)||"";
- if(p){p.avg=(p.avg*p.q+px*n)/(p.q+n);p.q+=n;p.ltp=px;if(ik)p.ik=ik}else st.fp[k]=Object.assign({},c,{q:n,avg:px,ltp:px,sl:0,tg:0,ik});
- st.cash-=px*n;save();closeChain();if(PC.keep)toast2("Buy order executed","in "+Math.max(.01,PC.dt||0).toFixed(2)+" seconds ⚡");else toast("Bought "+n+" "+ctName(CT));if(!PC.keep)closePro();S.page="fno";S.sub.fno="Positions";S.fx=null;scrollTo(0,0);render()}
+ const cb=fnoChg(px,n,"B",c.id);if(p){p.avg=(p.avg*p.q+px*n)/(p.q+n);p.q+=n;p.ltp=px;p.cb=addCh(p.cb,cb);if(ik)p.ik=ik}else st.fp[k]=Object.assign({},c,{q:n,avg:px,ltp:px,sl:0,tg:0,ik,cb});
+ st.cash-=px*n+cb.total;save();closeChain();if(PC.keep)toast2("Buy order executed","in "+Math.max(.01,PC.dt||0).toFixed(2)+" seconds ⚡");else toast("Bought "+n+" "+ctName(CT));if(!PC.keep)closePro();S.page="fno";S.sub.fno="Positions";S.fx=null;scrollTo(0,0);render()}
 function fpExit(k,n,why){const p=st.fp[k];if(!p)return;if(!why){const m=mktState(p.id);if(!m.open)return toast(m.why)}
- const sg=p.q<0?-1:1,a0=Math.abs(p.q);n=Math.min(n||a0,a0);st.cash+=sg>0?p.ltp*n:(2*p.avg-p.ltp)*n;{const T=new Date().toDateString(),i=st.fc.findIndex(z=>z.kk==k&&new Date(z.d).toDateString()==T),o=i>=0?st.fc.splice(i,1)[0]:null;st.fc.push({kk:k,n:fpName(p),id:p.id,exp:p.exp,k:p.k,call:p.call,ik:p.ik,q:(o?o.q:0)+n,avg:p.avg,x:p.ltp,ltp:p.ltp,pnl:(o?o.pnl:0)+(p.ltp-p.avg)*n*sg,why:why=="SL"?"Stoploss":why||"Manual",d:Date.now()});if(st.fc.length>200)st.fc.shift()}
+ const sg=p.q<0?-1:1,a0=Math.abs(p.q);n=Math.min(n||a0,a0);const cx=fnoChg(p.ltp,n,sg>0?"S":"B",p.id),sh=n/a0,sc=addCh(scaleCh(p.cb,sh),cx);if(p.cb)CHF.forEach(f=>p.cb[f]=r2(p.cb[f]*(1-sh)));st.cash+=(sg>0?p.ltp*n:(2*p.avg-p.ltp)*n)-cx.total;{const T=new Date().toDateString(),i=st.fc.findIndex(z=>z.kk==k&&new Date(z.d).toDateString()==T),o=i>=0?st.fc.splice(i,1)[0]:null;st.fc.push({kk:k,n:fpName(p),id:p.id,exp:p.exp,k:p.k,call:p.call,ik:p.ik,q:(o?o.q:0)+n,avg:p.avg,x:p.ltp,ltp:p.ltp,pnl:(o?o.pnl:0)+(p.ltp-p.avg)*n*sg,cb:addCh(o&&o.cb,sc),why:why=="SL"?"Stoploss":why||"Manual",d:Date.now()});if(st.fc.length>200)st.fc.shift()}
  p.q-=sg*n;if(!p.q){delete st.fp[k];S.fx=null;S.fw=null}save();if(why)toast((why=="SL"?"Stoploss":"Target")+" triggered: "+fpName(p));render()}
 function fpSl(k){const p=st.fp[k];if(!p)return;const s=parseFloat(document.getElementById("fsl").value)||0,t=parseFloat(document.getElementById("ftg").value)||0;
  const sh=p.q<0;if(s&&(sh?s<=p.ltp:s>=p.ltp))return toast("Stoploss must be "+(sh?"above":"below")+" the current price ₹"+num(p.ltp));if(t&&(sh?t>=p.ltp:t<=p.ltp))return toast("Target must be "+(sh?"below":"above")+" the current price ₹"+num(p.ltp));
@@ -2097,7 +2107,7 @@ function openReports(){
  document.body.appendChild(el)}
 
 /* ---------- F&O P&L report ---------- */
-const FPL={fy:null,m:null};
+const FPL={fy:null,m:null,c:0};
 function openFnoPL(){
  document.querySelector(".sheet.fpl")?.remove();
  const T=new Date();FPL.fy=T.getMonth()>=3?T.getFullYear():T.getFullYear()-1;FPL.m=null;
@@ -2113,20 +2123,30 @@ function fplDraw(){
  const mo=Array.from({length:12},()=>({n:0,p:0}));
  all.forEach(x=>{const dt=new Date(x.d),i=(dt.getMonth()+9)%12;mo[i].n++;mo[i].p+=x.pnl});
  const sel=FPL.m==null?all:all.filter(x=>(new Date(x.d).getMonth()+9)%12==FPL.m);
- const real=sel.reduce((t,x)=>t+x.pnl,0),chg=0,net=real-chg;
+ const real=sel.reduce((t,x)=>t+x.pnl,0),bd=sel.reduce((t,x)=>addCh(t,tradeCh(x)),{}),chg=bd.total||0,net=r2(real-chg);
  const short=n=>{const A=Math.abs(n);return(n<0?"-":"+")+"₹"+(A>=1e5?(A/1e5).toFixed(1)+"L":A>=1e3?(A/1e3).toFixed(1)+"K":Math.round(A))};
  const tiles=mo.map((m,i)=>{const mm=(3+i)%12,yr=mm>=3?fy:fy+1,fut=new Date(yr,mm,1)>T,has=m.n>0;
   return `<button class="pm${has?" has":""}${FPL.m===i?" sel":""}"${has&&!fut?` onclick="fplM(${i})"`:" disabled"}><span>${MN[mm].toUpperCase()}'${yy(yr)}</span>${has?`<em class="${m.p<0?"dn":"up"}">${short(m.p)}</em>`:""}</button>`}).join("");
  const hasPrev=(st.fc||[]).some(x=>x.d<a.getTime());
- const rows=sel.slice().sort((x,y)=>y.d-x.d).map(x=>{const dt=new Date(x.d);return `<div class="po"><div><b>${x.n}</b><small>Qty ${x.q} · Avg ₹${num(x.avg)} · Exit ₹${num(x.x)}</small><small>${fd(dt)} · ${x.why||"Manual"}</small></div><div class="${x.pnl<0?"dn":"up"}">${(x.pnl<0?"-":"+")+"₹"+num(Math.abs(x.pnl))}</div></div>`}).join("");
+ const rows=sel.slice().sort((x,y)=>y.d-x.d).map(x=>{const dt=new Date(x.d);return `<div class="po" data-d="${x.d}"><div><b>${x.n}</b><small>Qty ${x.q} · Avg ₹${num(x.avg)} · Exit ₹${num(x.x)}</small><small>${fd(dt)} · ${x.why||"Manual"} · Charges ₹${num(tradeCh(x).total)}</small></div><div class="${x.pnl<0?"dn":"up"}">${(x.pnl<0?"-":"+")+"₹"+num(Math.abs(x.pnl))}</div></div>`}).join("");
  const col=net==0?"var(--mute)":net<0?"var(--dn)":"var(--up)";
  el.innerHTML=`<div class="ph"><button onclick="document.querySelector('.sheet.fpl').remove()" aria-label="Back">${IC_BACK}</button><b>F&amp;O P&amp;L</b><button onclick="soon()" aria-label="Download">${sv('<path d="M12 4v11M7.5 10.8L12 15.3l4.5-4.5M4.5 20h15"/>',2)}</button></div>
  <div class="pf"><button onclick="soon()">Equity F&amp;O ${sv('<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>',2)}</button><button onclick="soon()">${sv('<rect x="3.5" y="5" width="17" height="15.5" rx="2.4"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="14.8" r="1.5" fill="currentColor"/>',1.8)}${rng}</button></div>
  <div class="pc"><div class="pk">NET P&amp;L</div><div class="pn" style="color:${col}">${money(net)}</div><div class="pd"></div>
- <div class="pr" style="margin-top:12px"><span>Realised P&amp;L</span><b>${money(real)}</b></div><div class="pr"><span>Charges</span><b>-₹${num(chg)}</b></div><div class="pd" style="margin-top:8px"></div>
+ <div class="pr" style="margin-top:12px"><span>Realised P&amp;L</span><b>${money(real)}</b></div><div class="pr" onclick="fplC()" style="cursor:pointer"><span>Charges ${sv(FPL.c?'<path d="M6 15l6-6 6 6"/>':'<path d="M6 9l6 6 6-6"/>',2.2).replace("<svg",'<svg style="width:14px;height:14px;vertical-align:-2px;margin-left:2px"')}</span><b>-₹${num(chg)}</b></div>${FPL.c?`<div class="pb">${[["Brokerage","brk"],["STT","stt"],["Exchange transaction charges","txn"],["SEBI turnover fee","sebi"],["IPFT charges","ipft"],["Stamp duty","stamp"],["GST (18%)","gst"]].map(r=>`<div><span>${r[0]}</span><span>₹${num(bd[r[1]]||0)}</span></div>`).join("")}</div>`:""}<div class="pd" style="margin-top:8px"></div>
  <div class="pdr"><button onclick="fplFy(-1)"${hasPrev?"":" disabled"} aria-label="Previous">${sv('<path d="M15 5.5L8.5 12l6.5 6.5"/>',2.2)}</button><span>${rng}</span><button onclick="fplFy(1)"${fy<cur?"":" disabled"} aria-label="Next">${sv('<path d="M9 5.5l6.5 6.5L9 18.5"/>',2.2)}</button></div>
  <div class="pg">${tiles}</div></div>
  <div class="pt">Orders</div>${rows||'<div class="pe">No orders placed</div>'}`}
+function fplC(){FPL.c=!FPL.c;fplDraw()}
+function fplDel(d){const i=st.fc.findIndex(a=>String(a.d)==d);closeDlg();if(i<0)return;st.fc.splice(i,1);save();toast("Trade deleted");fplDraw();try{render()}catch(e){}}
+(()=>{let t=null,x0=0,y0=0,sup=0;const clr=()=>{clearTimeout(t);t=null};
+ const tg=e=>e.target.closest?e.target.closest(".fpl .po[data-d]"):null;
+ const fire=el=>{sup=Date.now();try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}const z=st.fc.find(a=>String(a.d)==el.dataset.d);if(!z)return;
+  dlg(`<div class="dt2">${z.n}</div><button class="dr rm" onclick="fplDel('${z.d}')">${IC_TRASH}<span>Delete trade data</span></button><div style="font-size:11.5px;color:var(--mute);margin-top:8px">Removes this trade from the P&amp;L report and totals. Cash balance stays unchanged.</div>`)};
+ document.addEventListener("pointerdown",e=>{clr();const el=tg(e);if(!el)return;x0=e.clientX;y0=e.clientY;t=setTimeout(()=>{t=null;fire(el)},500)});
+ document.addEventListener("pointermove",e=>{if(t&&(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10))clr()});
+ ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,clr));
+ document.addEventListener("contextmenu",e=>{const el=tg(e);if(!el)return;e.preventDefault();clr();if(Date.now()-sup>700)fire(el)})})();
 function fplM(i){FPL.m=FPL.m===i?null:i;fplDraw()}
 function fplFy(d){FPL.fy+=d;FPL.m=null;fplDraw()}
 
