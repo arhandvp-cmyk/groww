@@ -16,13 +16,13 @@ body{font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:
 button{font-family:inherit;color:inherit}
 .top{display:flex;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 22px 0 18px;max-width:680px;margin:auto}
 /* ---------- animated header logo (bars <-> solid mark, 6s loop) ---------- */
-.mk .mkl rect,.mk .mkb rect,.mk .mks{animation-duration:6s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-delay:var(--d,0s)}
-.mk .mkl rect,.mk .mkb rect{transform-box:fill-box;transform-origin:50% 50%}
-.mk .mkl rect{animation-name:mkl}.mk .mkb rect{animation-name:mkb}.mk .mks{animation-name:mks}
+.mka .mkl rect,.mka .mkb rect,.mka .mks{animation-duration:6s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-delay:var(--d,0s)}
+.mka .mkl rect,.mka .mkb rect{transform-box:fill-box;transform-origin:50% 50%}
+.mka .mkl rect{animation-name:mkl}.mka .mkb rect{animation-name:mkb}.mka .mks{animation-name:mks}
 @keyframes mkl{0%,50%{transform:scaleX(1)}57%,93%{transform:scaleX(5)}100%{transform:scaleX(1)}}
 @keyframes mkb{0%,50%{transform:scaleX(1)}57%,93%{transform:scaleX(1.7)}100%{transform:scaleX(1)}}
 @keyframes mks{0%,54%{opacity:0}60%,90%{opacity:1}94%,100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.mk .mkl rect,.mk .mkb rect,.mk .mks{animation:none}.mk .mks{opacity:1}}
+@media(prefers-reduced-motion:reduce){.mka .mkl rect,.mka .mkb rect,.mka .mks{animation:none}.mka .mks{opacity:1}}
 .mark{width:36px;height:36px;margin-right:11px;flex:0 0 auto}
 .top h1{font-size:17px;font-weight:500;flex:1;letter-spacing:.1px}
 .ib{width:44px;height:36px;display:grid;place-items:center;background:none;border:0;color:var(--ink)}
@@ -714,7 +714,7 @@ const MK0=Date.now();
 const MARKA=(()=>{const N=16,x0=3.8,pw=28.4/N,by=x=>x<=8.6?25.6-6.2*(x/8.6):x<=12.8?19.4+3.2*((x-8.6)/4.2):x<=18?22.6-1.6*((x-12.8)/5.2):21-11.8*((x-18)/18);let L="",B="";
  for(let i=0;i<N;i++){const cx=x0+pw*(i+.5),y=by(cx);L+=`<rect x="${(cx-.2).toFixed(2)}" y="3" width=".4" height="30" fill="${i%5==2?"#5367ff":"#a8dcf3"}"/>`;B+=`<rect x="${(cx-.575).toFixed(2)}" y="${y.toFixed(2)}" width="1.15" height="${(34-y).toFixed(2)}" fill="${i>N-4?"#12b5a6":"#00e8b8"}"/>`}
  return{L,B}})();
-const markA=()=>`<svg class="mark mk" style="--d:-${(((Date.now()-MK0)/1000)%6).toFixed(3)}s" viewBox="0 0 36 36"><defs><clipPath id="mc2"><circle cx="18" cy="18" r="14.2"/></clipPath></defs><circle cx="18" cy="18" r="14.6" fill="none" stroke="var(--line)" stroke-width=".7"/><g clip-path="url(#mc2)"><g class="mkl">${MARKA.L}</g><g class="mkb">${MARKA.B}</g><g class="mks"><rect width="36" height="36" fill="#5367ff"/><path d="M0 36V25.6l8.6-6.2 4.2 3.2 5.2-1.6 .2 0L36 9.2V36z" fill="#00f0c0"/></g></g></svg>`;
+const markA=()=>`<svg class="mark mka" style="--d:-${(((Date.now()-MK0)/1000)%6).toFixed(3)}s" viewBox="0 0 36 36"><defs><clipPath id="mc2"><circle cx="18" cy="18" r="14.2"/></clipPath></defs><circle cx="18" cy="18" r="14.6" fill="none" stroke="var(--line)" stroke-width=".7"/><g clip-path="url(#mc2)"><g class="mkl">${MARKA.L}</g><g class="mkb">${MARKA.B}</g><g class="mks"><rect width="36" height="36" fill="#5367ff"/><path d="M0 36V25.6l8.6-6.2 4.2 3.2 5.2-1.6 .2 0L36 9.2V36z" fill="#00f0c0"/></g></g></svg>`;
 function navIc(k,on){const f=on?"#dde1ff":"none";
  const m={stocks:`<rect x="3" y="3" width="22" height="22" rx="5" fill="${f}"/><path d="M8 17l4-4.5 3.2 2.8L20 10"/>`,
  fno:`<rect x="3" y="3" width="22" height="22" rx="5" fill="${f}"/><path d="M3 18l6-6 4 4 3-3 9 8"/>`,
